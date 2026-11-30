@@ -197,7 +197,16 @@ bool isSafeText(const string& text, int maxLength) {
     return true;
 }
 
-string readLine(const string& prompt) {
+// True when a person types the input; false when it comes from a file (the demo script).
+static bool inputIsKeyboard() {
+#ifdef _WIN32
+    return _isatty(_fileno(stdin)) != 0;
+#else
+    return true;
+#endif
+}
+
+static string readTypedLine(const string& prompt) {
     cout << prompt;
     string text;
     if (!getline(cin, text)) {
@@ -205,6 +214,14 @@ string readLine(const string& prompt) {
         exit(0);
     }
     return trim(text);
+}
+
+string readLine(const string& prompt) {
+    string text = readTypedLine(prompt);
+    if (!inputIsKeyboard()) {
+        cout << text << "\n";        // show the scripted answer, so the demo reads like a real session
+    }
+    return text;
 }
 
 int readMenuChoice(const string& prompt, int lowest, int highest) {
@@ -223,7 +240,7 @@ int readMenuChoice(const string& prompt, int lowest, int highest) {
 // Shows * for each character so nobody can read the password over your shoulder.
 string readPassword(const string& prompt) {
 #ifdef _WIN32
-    if (_isatty(_fileno(stdin))) {
+    if (inputIsKeyboard()) {
         cout << prompt;
         string password = "";
         while (true) {
@@ -246,8 +263,12 @@ string readPassword(const string& prompt) {
         return password;
     }
 #endif
-    // Input comes from a file or another program (used by the demo script).
-    return readLine(prompt);
+    // Input comes from a file (the demo script): show stars, never the password.
+    string password = readTypedLine(prompt);
+    if (!inputIsKeyboard()) {
+        cout << string(password.size(), '*') << "\n";
+    }
+    return password;
 }
 
 void pressEnterToContinue() {
