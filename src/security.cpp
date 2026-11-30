@@ -1,0 +1,96 @@
+#include "security.h"
+#include "utils.h"
+
+#include <cstdlib>
+
+using namespace std;
+
+// LEARNING VERSION.
+// Real systems hash passwords with a tested library (Argon2id or bcrypt).
+// This file shows the same ideas with code a first-semester student can read:
+//   1. never store the password, only a hash of it;
+//   2. add a random salt, so two people with the same password get different hashes;
+//   3. hash many times, so every guess costs an attacker more time.
+// FNV-1a is a simple hash, not a security hash. Do not use this file in a real product.
+
+static string toHex(unsigned long long value) {
+    const char digits[] = "0123456789abcdef";
+    string hex = "";
+    for (int i = 0; i < 16; i++) {
+        hex = digits[value % 16] + hex;
+        value = value / 16;
+    }
+    return hex;
+}
+
+static unsigned long long fnv1a(const string& text, unsigned long long hash) {
+    for (size_t i = 0; i < text.size(); i++) {
+        hash = hash ^ (unsigned char)text[i];
+        hash = hash * 1099511628211ULL;
+    }
+    return hash;
+}
+
+// rand() is fine for a class project. Real code needs a cryptographic random source.
+string makeSalt() {
+    const char digits[] = "0123456789abcdef";
+    string salt = "";
+    for (int i = 0; i < 16; i++) {
+        salt += digits[rand() % 16];
+    }
+    return salt;
+}
+
+string hashPassword(const string& password, const string& salt) {
+    unsigned long long hash = 14695981039346656037ULL;
+    hash = fnv1a(salt + ":" + password, hash);
+    for (int round = 1; round < HASH_ROUNDS; round++) {
+        hash = fnv1a(toHex(hash) + salt, hash);
+    }
+    return toHex(hash);
+}
+
+bool passwordMatches(const string& password, const string& salt, const string& storedHash) {
+    return hashPassword(password, salt) == storedHash;
+}
+
+string checkUsernameRules(const string& username) {
+    if (username.size() < 4 || username.size() > 20) {
+        return "Username must be 4 to 20 characters long.";
+    }
+    for (size_t i = 0; i < username.size(); i++) {
+        char c = username[i];
+        bool letter = (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z');
+        bool digit = (c >= '0' && c <= '9');
+        if (!letter && !digit && c != '_') {
+            return "Username can only use letters, digits and _ (underscore).";
+        }
+    }
+    return "";
+}
+
+string checkPasswordRules(const string& password, const string& username) {
+    if (password.size() < 8) {
+        return "Password must be at least 8 characters long.";
+    }
+    if (password.size() > 64) {
+        return "Password must be at most 64 characters long.";
+    }
+    bool hasLetter = false;
+    bool hasDigit = false;
+    for (size_t i = 0; i < password.size(); i++) {
+        char c = password[i];
+        if ((c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z')) hasLetter = true;
+        if (c >= '0' && c <= '9') hasDigit = true;
+        if (c == ' ' || c == '|') {
+            return "Password cannot contain spaces or the | character.";
+        }
+    }
+    if (!hasLetter || !hasDigit) {
+        return "Password needs at least one letter and one digit.";
+    }
+    if (!username.empty() && toLowerCase(password).find(toLowerCase(username)) != string::npos) {
+        return "Password cannot contain your username.";
+    }
+    return "";
+}

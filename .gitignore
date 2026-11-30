@@ -1,0 +1,11 @@
+# Visual Studio
+.vs/
+bin/
+obj/
+x64/
+*.user
+
+# Data the program creates while running (never commit real or test data)
+data/*.txt
+receipts/*.txt
+tests/*.tmp

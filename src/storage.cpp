@@ -1,0 +1,165 @@
+#include "storage.h"
+#include "utils.h"
+
+#include <fstream>
+#include <cstdio>
+
+using namespace std;
+
+static bool canWriteIn(const string& folder) {
+    string testFile = folder + "write_test.tmp";
+    ofstream file(testFile);
+    if (!file.is_open()) {
+        return false;
+    }
+    file.close();
+    remove(testFile.c_str());
+    return true;
+}
+
+bool foldersAreWritable() {
+    return canWriteIn("data/") && canWriteIn(RECEIPTS_FOLDER);
+}
+
+// Converts text to a number only when every character is a digit.
+static bool toNumber(const string& text, long long& value) {
+    string clean = text;
+    bool negative = false;
+    if (!clean.empty() && clean[0] == '-') {
+        negative = true;
+        clean = clean.substr(1);
+    }
+    if (!isDigitsOnly(clean) || clean.size() > 15) {
+        return false;
+    }
+    value = stoll(clean);
+    if (negative) {
+        value = -value;
+    }
+    return true;
+}
+
+int loadAccounts(vector<Account>& accounts) {
+    accounts.clear();
+    ifstream file(ACCOUNTS_FILE);
+    if (!file.is_open()) {
+        return 0;                         // first run: no file yet
+    }
+
+    int damaged = 0;
+    string line;
+    while (getline(file, line)) {
+        line = trim(line);
+        if (line.empty()) {
+            continue;
+        }
+        vector<string> f = splitLine(line, '|');
+        long long number = 0, failed = 0, locked = 0, balance = 0;
+        if (f.size() != 10 || !toNumber(f[0], number) || !toNumber(f[6], failed) ||
+            !toNumber(f[7], locked) || !toNumber(f[8], balance)) {
+            damaged++;
+            continue;
+        }
+        Account a;
+        a.accountNumber = (int)number;
+        a.username = f[1];
+        a.fullName = f[2];
+        a.salt = f[3];
+        a.passwordHash = f[4];
+        a.role = f[5];
+        a.failedLogins = (int)failed;
+        a.locked = (locked == 1);
+        a.balance = balance;
+        a.createdAt = f[9];
+        accounts.push_back(a);
+    }
+    return damaged;
+}
+
+int loadTransactions(vector<Transaction>& transactions) {
+    transactions.clear();
+    ifstream file(TRANSACTIONS_FILE);
+    if (!file.is_open()) {
+        return 0;
+    }
+
+    int damaged = 0;
+    string line;
+    while (getline(file, line)) {
+        line = trim(line);
+        if (line.empty()) {
+            continue;
+        }
+        vector<string> f = splitLine(line, '|');
+        long long id = 0, account = 0, amount = 0, after = 0, other = 0;
+        if (f.size() != 7 || !toNumber(f[0], id) || !toNumber(f[1], account) ||
+            !toNumber(f[3], amount) || !toNumber(f[4], after) || !toNumber(f[5], other)) {
+            damaged++;
+            continue;
+        }
+        Transaction t;
+        t.id = (int)id;
+        t.accountNumber = (int)account;
+        t.type = f[2];
+        t.amount = amount;
+        t.balanceAfter = after;
+        t.otherAccount = (int)other;
+        t.dateTime = f[6];
+        transactions.push_back(t);
+    }
+    return damaged;
+}
+
+bool saveAccounts(const vector<Account>& accounts) {
+    ofstream file(ACCOUNTS_FILE);
+    if (!file.is_open()) {
+        return false;
+    }
+    for (size_t i = 0; i < accounts.size(); i++) {
+        const Account& a = accounts[i];
+        file << a.accountNumber << '|' << a.username << '|' << a.fullName << '|'
+             << a.salt << '|' << a.passwordHash << '|' << a.role << '|'
+             << a.failedLogins << '|' << (a.locked ? 1 : 0) << '|'
+             << a.balance << '|' << a.createdAt << '\n';
+    }
+    return file.good();
+}
+
+bool saveTransactions(const vector<Transaction>& transactions) {
+    ofstream file(TRANSACTIONS_FILE);
+    if (!file.is_open()) {
+        return false;
+    }
+    for (size_t i = 0; i < transactions.size(); i++) {
+        const Transaction& t = transactions[i];
+        file << t.id << '|' << t.accountNumber << '|' << t.type << '|'
+             << t.amount << '|' << t.balanceAfter << '|' << t.otherAccount << '|'
+             << t.dateTime << '\n';
+    }
+    return file.good();
+}
+
+void logActivity(const string& event, const string& username) {
+    ofstream file(ACTIVITY_FILE, ios::app);   // ios::app = add to the end
+    if (file.is_open()) {
+        file << currentDateTime() << " | " << event << " | " << username << '\n';
+    }
+}
+
+vector<string> lastActivityLines(int count) {
+    vector<string> all;
+    ifstream file(ACTIVITY_FILE);
+    string line;
+    while (getline(file, line)) {
+        all.push_back(line);
+    }
+    vector<string> last;
+    int start = (int)all.size() - count;
+    if (start < 0) {
+        start = 0;
+    }
+    for (int i = start; i < (int)all.size(); i++) {
+        last.push_back(all[i]);
+    }
+    return last;
+}
