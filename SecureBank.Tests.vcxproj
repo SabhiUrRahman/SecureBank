@@ -76,9 +76,12 @@
     <ClCompile Include="src\auth.cpp" />
     <ClCompile Include="src\alerts.cpp" />
     <ClCompile Include="src\bank.cpp" />
+    <ClCompile Include="src\complaints.cpp" />
+    <ClCompile Include="src\fraud.cpp" />
     <ClCompile Include="src\kyc.cpp" />
     <ClCompile Include="src\payees.cpp" />
     <ClCompile Include="src\receipt.cpp" />
+    <ClCompile Include="src\review.cpp" />
     <ClCompile Include="src\security.cpp" />
     <ClCompile Include="src\storage.cpp" />
     <ClCompile Include="src\utils.cpp" />

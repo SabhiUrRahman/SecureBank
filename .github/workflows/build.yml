@@ -43,7 +43,7 @@ jobs:
           msbuild SecureBank.vcxproj /p:Configuration=Release /p:Platform=x64 /p:PlatformToolset=${{ steps.toolset.outputs.name }} "/p:OutDir=$PWD\bin\Demo\" "/p:IntDir=$PWD\obj\Demo\" /warnaserror
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
-      - name: Run the full demo (opening, OTP, identity check, payees, daily limit, alerts, PIN, lockout, receipts)
+      - name: Run the full demo (opening, OTP, payees, limits, alerts, fraud hold, maker-checker, device, complaints, blocking)
         shell: pwsh
         run: |
           cmd /c "bin\Demo\SecureBank.exe < tests\demo\full-demo-input.txt > demo-output.txt"
@@ -52,7 +52,8 @@ jobs:
           $expected = @(
             "Simulation for learning. Not a real bank.",
             "DEMO BUILD for automated tests",
-            "Admin account created.",
+            "Officer account created.",
+            "Manager account created.",
             "Tip: new here? Choose 1 to open your account first.",
             "Wrong username or password.",
             "I don't have an account yet: open one",
@@ -93,19 +94,34 @@ jobs:
             "Not enough balance. You have Rs 3,999.50.",
             "Send Rs 1,500.00 to Sara (**0003)?",
             "Receipt saved: receipts/receipt_000003.txt",
+            "Receipt saved: receipts/receipt_000004.txt",
+            "Send Rs 12,000.00 to Sara (**0003)?",
+            "This transfer is on hold for a security check. Nothing has been sent yet.",
+            "Reason: New payee (added in the last 24 hours) and Rs 10,000.00 or more.",
             "already in your payees as",
             "Done. Your daily limit is now Rs 3,000.00.",
             "PIN changed.",
             "Your daily limit will become Rs 300,000.00 at",
-            "This would go over your daily limit of Rs 3,000.00. You can still take out Rs 499.50 today.",
+            "This would go over your daily limit of Rs 3,000.00. You can still take out Rs 0.00 today.",
+            "Thank you. Your complaint number is 000001.",
             "* = new",
             "This account is now locked.",
             "VALID: receipts/receipt_000003.txt matches the bank's records.",
+            "Sent to the manager for approval (request 0001).",
+            "Unlock request sent to the manager (request 0002).",
+            "Reply sent and complaint 000001 closed.",
+            "Requests waiting for approval (2)",
             "Account 100003 is unlocked.",
-            "Total of all balances: Rs 3,999.50",
+            "Released. Rs 12,000.00 sent to **0003.",
+            "Receipt saved: receipts/receipt_000005.txt",
+            "Total of all balances: Rs 23,999.50",
             "One withdrawal can be at most Rs 25,000.00.",
-            "Rs 1,500.00 received from **0002",
-            "Your account is blocked. You have been logged out."
+            "Rs 12,000.00 received from **0002",
+            "You are now using a different phone (simulation).",
+            "New device: this is the first login on this phone.",
+            "A new device was added to this account, so for your safety no money can leave it until",
+            "Your account is blocked. You have been logged out.",
+            "If these details match an account, it is now blocked."
           )
           foreach ($line in $expected) {
             if (-not $out.Contains($line)) { throw "Missing in demo output: $line" }

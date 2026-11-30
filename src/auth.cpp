@@ -4,6 +4,8 @@
 #include "security.h"
 #include "utils.h"
 
+#include <ctime>
+
 using namespace std;
 
 static bool registerFailure(Account& account);     // written further down
@@ -78,6 +80,10 @@ string createAccount(vector<Account>& accounts, const AccountForm& form,
     a.dailyLimit = 0;                    // set from the account type for customers
     a.pendingLimit = 0;
     a.pendingLimitAt = 0;
+    a.deviceId = "";
+    a.coolingUntil = 0;
+    a.passwordChangedAt = 0;
+    a.heldAmount = 0;
 
     if (role == "customer") {
         problem = fillCustomerDetails(accounts, form, a);
@@ -191,6 +197,7 @@ string changePassword(Account& account, const string& oldPassword, const string&
 
     account.salt = makeSalt();          // fresh salt with every new password
     account.passwordHash = hashPassword(newPassword, account.salt);
+    account.passwordChangedAt = (long long)time(0);   // used by the fraud rules
     return "";
 }
 
@@ -224,13 +231,52 @@ string setPin(Account& account, const string& newPin) {
     return "";
 }
 
-bool adminExists(const vector<Account>& accounts) {
+bool hasRole(const vector<Account>& accounts, const string& role) {
     for (size_t i = 0; i < accounts.size(); i++) {
-        if (accounts[i].role == "admin") {
+        if (accounts[i].role == role) {
             return true;
         }
     }
     return false;
+}
+
+bool isStaff(const Account& account) {
+    return account.role != "customer";
+}
+
+void registerDevice(Account& account, const string& deviceId, long long now, bool& newDevice) {
+    newDevice = false;
+    if (account.deviceId == deviceId) {
+        return;
+    }
+    if (account.deviceId != "") {
+        // Not the first device: a phone change is a classic first step of account
+        // takeover, so money out waits 2 hours (SBP asks banks for the same).
+        account.coolingUntil = now + DEVICE_COOLING_SECONDS;
+        newDevice = true;
+    }
+    account.deviceId = deviceId;
+}
+
+bool blockByDetails(vector<Account>& accounts, const string& username,
+                    const string& cnic, const string& dateOfBirth, int& index) {
+    index = -1;
+    int found = findAccountByUsername(accounts, username);
+    if (found == -1 || accounts[found].role != "customer") {
+        return false;
+    }
+    string cleanCnic = "";
+    string cleanDate = "";
+    if (checkCnic(cnic, cleanCnic) != "" || !tidyDate(dateOfBirth, cleanDate)) {
+        return false;
+    }
+    Account& a = accounts[found];
+    if (a.cnic != cleanCnic || a.dateOfBirth != cleanDate) {
+        return false;
+    }
+    a.locked = true;
+    index = found;
+    return true;
 }
 
 string unlockAccount(vector<Account>& accounts, int accountNumber) {

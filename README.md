@@ -2,7 +2,7 @@
 
 A console bank system in C++, written with first-semester tools only: `struct`, functions, loops, `string`, `vector` and file handling. No outside libraries.
 
-It works the way people expect a Pakistani bank to work: you open an account with your CNIC, date of birth and a mobile number confirmed by a one-time code, a bank officer checks your identity before money can leave the account, logging in needs your password and a code sent by SMS, money can only be sent to saved payees, a daily limit caps what can leave the account, every withdrawal or transfer needs your 4-digit transaction PIN, and an alert follows every login, transaction and setting change. Every transaction gives a receipt that can be checked later. Along the way it shows the security ideas real banking apps use.
+It works the way people expect a Pakistani bank to work: you open an account with your CNIC, date of birth and a mobile number confirmed by a one-time code, a bank officer checks your identity before money can leave the account, logging in needs your password and a code sent by SMS, money can only be sent to saved payees, a daily limit caps what can leave the account, every withdrawal or transfer needs your 4-digit transaction PIN, and an alert follows every login, transaction and setting change. Behind the counter, an officer and a manager run the branch: risky transfers wait for both of them (maker-checker), and complaints get ticket numbers. Every transaction gives a receipt that can be checked later. Along the way it shows the security ideas real banking apps use.
 
 > **Learning project and simulation.** No real money, no real bank, no real personal data. Read [docs/SAFETY.md](docs/SAFETY.md) for the rules this project follows (PECA 2016, the "bank" name rule, SBP licensing) and [docs/PLAN.md](docs/PLAN.md) for how it grows, phase by phase.
 
@@ -39,12 +39,19 @@ Main menu ── Log in ──> wrong details? ──> 1. Try again
 - **Daily limit:** the most that can leave the account in one day (withdrawals and transfers). New accounts start at Rs 50,000 (Asaan) or Rs 200,000 (Current), up to Rs 100,000 or Rs 500,000. Lowering it works at once; raising it needs a one-time code and starts only after **2 hours**, so someone who got into the account cannot raise it and empty the account.
 - **Alerts:** every login, deposit, withdrawal, transfer (sent and received), payee change, limit change, password or PIN change, lock and unlock leaves an alert, like the SMS banks must send. The menu shows how many are new.
 - **Settings and security** groups the daily limit, password, PIN and "Block my account" in one place.
+- **New device, 2-hour cooling-off:** logging in on a different phone sends an alert, and no money can leave the account for 2 hours (the same idea SBP asks banks to use). The main menu has **Switch to another phone (simulation)** to try it.
+- **Fraud hold:** a transfer that matches a fraud rule is not sent at once. Rules: Rs 10,000 or more to a payee added in the last 24 hours, Rs 50,000 or more to anyone, or any transfer within 2 hours of a password change. The amount is set aside ("on hold"), the customer gets an alert, an officer calls the customer, and a manager makes the final decision.
+- **Help and complaints:** report a problem (wrong transaction, money taken without permission, login problem, something else) and get a ticket number; the officer's reply arrives in the complaint list and as an alert.
+- **Block an account (lost phone)** from the main menu, without logging in: username, CNIC and date of birth. The answer is the same whether or not they match, so it cannot be used to find out who has an account.
 - **A typo never throws you back to the menu.** A wrong CNIC, date, mobile number, amount or account number is asked again, with an example of the right format. Typing `0` cancels.
 - **Money never moves without a check.** A transfer goes to a saved payee, checks the amount against your balance, the limit per transfer and what is left of today's limit, asks "Send Rs 1,500.00 to Sara (\*\*0003)?", and then asks for your PIN.
 - Every deposit, withdrawal and transfer gives a receipt, printed and saved in `receipts/`.
 - **Account details** shows the account number, IBAN, account type, identity status, masked mobile number, balance and limits.
 
-**Bank officer (admin)**, created on the first run: verify new customers (identity check), see all accounts and their status, unlock locked accounts, total money in the bank, recent activity log.
+**Bank staff**, both created on the first run:
+- **Officer:** verify new customers (identity check), check held transfers (call the customer, then ask the manager to release, or stop the transfer), ask for a locked account to be unlocked, answer complaints, see all accounts and the activity log.
+- **Manager:** approve or reject what an officer asked for (release a held transfer, unlock an account), total money in the bank, all accounts, activity log.
+- **Maker-checker:** the person who asks can never be the person who approves, so no single staff member can move held money or open a locked account.
 
 **Anyone:** verify a receipt. SecureBank compares the receipt file with its own records and says exactly which field was changed.
 
@@ -71,6 +78,10 @@ A full sample session (made-up people) is in [docs/sample-session.txt](docs/samp
 | Money goes only to saved payees, and saving one needs a one-time code | `payees.cpp`, `screens.cpp` | A thief with the password cannot send money to a new account without the phone |
 | Daily limit; lowering at once, raising after a 2-hour wait (and a code) | `bank.cpp` | Limits how much can be lost in one day, and gives time to notice a raise you did not ask for |
 | An alert for every login, transaction and setting change; never with a password, PIN or code | `alerts.cpp`, `screens.cpp` | The customer finds out at once when something happens |
+| Device binding: a new device starts a 2-hour cooling-off with no money out | `auth.cpp`, `bank.cpp` | A thief who takes over the account on another phone cannot move money at once |
+| Fraud rules hold risky transfers; the amount is set aside so it cannot be spent twice | `fraud.cpp`, `review.cpp` | Account-takeover patterns (new payee + big amount, fresh password) get a human check |
+| Maker-checker for releasing held money and unlocking accounts | `review.cpp` | One staff member alone cannot move money or open access |
+| Block an account without logging in, with the same answer whether or not the details match | `auth.cpp`, `screens.cpp` | Someone who lost a phone can stop misuse at once, and the screen leaks nothing |
 | One check function per action (`checkWithdraw`, `checkTransfer`, ...) used by the screen *and* by the action | `bank.cpp` | The screen can warn early, and no rule can be skipped |
 | Limits per account type | `bank.cpp` | Limits the damage of a stolen session |
 | Money stored as whole paisa (`long long`), never `double` | `types.h`, `utils.cpp` | No rounding errors |
@@ -98,9 +109,9 @@ In Solution Explorer, right-click **SecureBank.Tests** > **Set as Startup Projec
 
 Every push runs [`.github/workflows/build.yml`](.github/workflows/build.yml) on Windows:
 1. builds the Release version (any compiler warning fails the build),
-2. runs the 169 tests,
+2. runs the 211 tests,
 3. builds a separate **demo version** in which every one-time code is `123456`, because a script cannot read a random code from a phone (the normal build never has this, and the demo version says so on its start screen),
-4. plays a full scripted session from [`tests/demo/`](tests/demo) and checks 56 lines of its output: a log-in with no account that leads to opening one; a real-looking CNIC, a short CNIC, 31 February, an under-18 date, a bad mobile number, a wrong one-time code and a weak PIN, each refused and asked again; money out blocked while the identity check is pending; a second customer with a CNIC that is already used; the officer verifying both customers; a withdrawal over the limit, a wrong PIN, then a correct withdrawal; a first transfer that leads to adding a payee (yourself refused, then the right person, a nickname and a code), an amount larger than the balance, then a correct transfer; a payee that is already saved; lowering the daily limit, a PIN change, a limit raise that waits 2 hours, and a withdrawal refused by the daily limit; the alerts inbox; a login that shows the last login and 1 failed attempt; 3 wrong passwords that lock an account; a receipt check; the officer unlocking the account; the Asaan account's lower limit; the receiver's alert for the money; and a customer blocking their own account,
+4. plays a full scripted session from [`tests/demo/`](tests/demo) and checks 72 lines of its output: a log-in with no account that leads to opening one; a real-looking CNIC, a short CNIC, 31 February, an under-18 date, a bad mobile number, a wrong one-time code and a weak PIN, each refused and asked again; money out blocked while the identity check is pending; a second customer with a CNIC that is already used; the officer verifying both customers; a withdrawal over the limit, a wrong PIN, then a correct withdrawal; a first transfer that leads to adding a payee (yourself refused, then the right person, a nickname and a code), an amount larger than the balance, then a correct transfer; a payee that is already saved; lowering the daily limit, a PIN change, a limit raise that waits 2 hours, and a withdrawal refused by the daily limit; the alerts inbox; a login that shows the last login and 1 failed attempt; 3 wrong passwords that lock an account; a receipt check; the officer unlocking the account; the Asaan account's lower limit; a Rs 12,000 transfer to the new payee held by the fraud rules, a complaint about it, the officer calling the customer and asking the manager, a locked account the officer asks to unlock, the officer's reply to the complaint, the manager approving the unlock and then releasing the transfer; the receiver's alert for the money; a login on another phone that blocks money out for 2 hours; a customer blocking their own account; and an account blocked from the main menu,
 5. edits the amount on a receipt and checks that SecureBank catches it.
 
 The demo output and receipts are kept as a download on each run.
@@ -124,15 +135,19 @@ src/
   bank.cpp / .h           limits, daily limit, check functions and money actions: deposit, withdraw, transfer
   payees.cpp / .h         saved payees: add, find, remove
   alerts.cpp / .h         the alerts inbox
+  fraud.cpp / .h          fraud rules that decide when a transfer waits for staff
+  review.cpp / .h         held transfers and maker-checker approvals
+  complaints.cpp / .h     complaints with ticket numbers
   receipt.cpp / .h        build, save and verify receipts
   security.cpp / .h       salt, hashing, one-time codes, session timeout, username, password and PIN rules
   storage.cpp / .h        read and write the data files, activity log
   utils.cpp / .h          text and number helpers: money format, masking, dates
-tests/tests.cpp           169 checks for the logic files
+tests/tests.cpp           211 checks for the logic files
 tests/demo/               keyboard input for the scripted demo
 docs/                     PLAN.md, SAFETY.md, sample-session.txt
 .github/workflows/        the automatic build, tests and demo
-data/                     accounts.txt, transactions.txt, payees.txt, alerts.txt, activity_log.txt
+data/                     accounts.txt, transactions.txt, payees.txt, alerts.txt, held_transfers.txt,
+                          approvals.txt, complaints.txt, this_device.txt, activity_log.txt
                           (created on first run)
 receipts/                 receipt_000001.txt, receipt_000002.txt, ...
 ```
@@ -151,11 +166,13 @@ To rename the bank, change `BANK_NAME` in `src/config.h`.
 - **The identity check is simulated.** A real bank checks the CNIC with NADRA (biometrics or Verisys); here an officer confirms it on screen.
 - **The data files are not encrypted.** Anyone with access to the computer can read balances and details (not passwords or PINs).
 - **One user at a time.** Two copies of the program running together could overwrite each other's changes.
-- **The officer account does not lock and has no one-time code**, so it can never be locked out. A real bank would protect staff with a hardware token instead.
+- **Staff accounts do not lock and have no one-time code**, so they can never be locked out. A real bank would protect staff with hardware tokens instead.
+- **The device is simulated.** The device ID is a random code kept in `data/this_device.txt`; "Switch to another phone" makes a new one for the session.
+- **The fraud rules are our own simple examples.** Real banks use many more signals and scoring systems.
 
 ## Next steps
 
-See [docs/PLAN.md](docs/PLAN.md). Next is phase 5: fraud rules that hold a risky transfer for staff review, separate officer and manager roles (maker-checker), a device ID with a 2-hour cooling-off, blocking from the main menu, and complaints with ticket numbers.
+See [docs/PLAN.md](docs/PLAN.md). Next is phase 6, stronger proof: SHA-256 written from scratch and checked against official test vectors, an activity log where every line carries a hash of the line before it (so an edited old line is detected), and statements for a date range.
 
 ## License
 

@@ -15,7 +15,7 @@ struct Account {
     std::string fullName;
     std::string salt;          // random text mixed into the password before hashing
     std::string passwordHash;  // we never store the password itself
-    std::string role;          // "customer" or "admin"
+    std::string role;          // "customer", "officer" or "manager"
     int failedLogins;          // wrong passwords in a row
     bool locked;               // true after too many wrong passwords or PINs
     Paisa balance;
@@ -36,6 +36,12 @@ struct Account {
     Paisa dailyLimit;
     Paisa pendingLimit;        // a higher limit waiting for its 2-hour delay, 0 if none
     long long pendingLimitAt;  // when the pending limit starts, from time(0)
+
+    // Device and fraud protection
+    std::string deviceId;      // the phone (device) this account is used on
+    long long coolingUntil;    // after a new device: no money out until this time
+    long long passwordChangedAt;
+    Paisa heldAmount;          // money in transfers waiting for a staff check
 };
 
 // A saved receiver ("payee" or "beneficiary"). Money can only be sent to saved payees.
@@ -44,6 +50,43 @@ struct Beneficiary {
     int payeeAccount;          // the account money goes to
     std::string nickname;      // the owner's own name for the payee, like "Sara"
     std::string addedAt;
+    long long addedAtSeconds;  // the same moment from time(0), for the "new payee" fraud rule
+};
+
+// A transfer stopped by a fraud rule. Nothing moves until two staff members agree.
+struct HeldTransfer {
+    int id;
+    int fromAccount;
+    int toAccount;
+    Paisa amount;
+    std::string reason;
+    std::string requestedAt;
+    std::string status;        // WAITING, RECOMMENDED, RELEASED or REJECTED
+    std::string officer;       // who checked it with the customer
+    std::string manager;       // who released or rejected it at the end
+};
+
+// Maker-checker: one staff member asks (maker), a different one decides (checker).
+struct Approval {
+    int id;
+    std::string kind;          // RELEASE (a held transfer) or UNLOCK (an account)
+    int target;                // the held transfer id, or the account number
+    std::string note;
+    std::string maker;
+    std::string checker;
+    std::string status;        // WAITING, APPROVED or REJECTED
+    std::string createdAt;
+};
+
+struct Complaint {
+    int id;                    // the ticket number
+    int accountNumber;
+    std::string category;
+    std::string text;
+    std::string status;        // OPEN or CLOSED
+    std::string reply;
+    std::string createdAt;
+    std::string closedBy;
 };
 
 // A message for the customer, like the SMS a bank sends after every transaction.
@@ -100,6 +143,9 @@ struct BankData {
     std::vector<Transaction> transactions;
     std::vector<Beneficiary> payees;
     std::vector<Alert> alerts;
+    std::vector<HeldTransfer> held;
+    std::vector<Approval> approvals;
+    std::vector<Complaint> complaints;
 };
 
 #endif

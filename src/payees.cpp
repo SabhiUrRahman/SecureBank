@@ -2,6 +2,8 @@
 #include "bank.h"
 #include "utils.h"
 
+#include <ctime>
+
 using namespace std;
 
 vector<int> payeesOf(const vector<Beneficiary>& payees, int ownerAccount) {
@@ -60,6 +62,7 @@ string addPayee(const vector<Account>& accounts, vector<Beneficiary>& payees,
     b.payeeAccount = payeeAccount;
     b.nickname = nickname;
     b.addedAt = currentDateTime();
+    b.addedAtSeconds = (long long)time(0);
     payees.push_back(b);
     return "";
 }

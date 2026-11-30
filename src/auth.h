@@ -43,8 +43,20 @@ std::string changePassword(Account& account, const std::string& oldPassword,
 std::string checkPin(Account& account, const std::string& pin, std::string& event);
 std::string setPin(Account& account, const std::string& newPin);
 
-bool adminExists(const std::vector<Account>& accounts);
+// Staff roles: "officer" (front desk) and "manager" (approves what officers ask for).
+bool hasRole(const std::vector<Account>& accounts, const std::string& role);
+bool isStaff(const Account& account);
+
 std::string unlockAccount(std::vector<Account>& accounts, int accountNumber);
 std::string verifyCustomer(std::vector<Account>& accounts, int accountNumber);
+
+// Device binding: an account is used on one device. Logging in on a different one
+// replaces it, sets 'newDevice', and starts a 2-hour cooling-off with no money out.
+void registerDevice(Account& account, const std::string& deviceId, long long now, bool& newDevice);
+
+// Lost phone, before logging in: blocks the account when the username, CNIC and date
+// of birth all match. The screen gives the same answer either way.
+bool blockByDetails(std::vector<Account>& accounts, const std::string& username,
+                    const std::string& cnic, const std::string& dateOfBirth, int& index);
 
 #endif

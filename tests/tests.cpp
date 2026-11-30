@@ -16,6 +16,11 @@
 #include "../src/receipt.h"
 #include "../src/payees.h"
 #include "../src/alerts.h"
+#include "../src/fraud.h"
+#include "../src/review.h"
+#include "../src/complaints.h"
+
+#include <ctime>
 
 using namespace std;
 
@@ -64,14 +69,19 @@ int addCustomer(vector<Account>& accounts, const string& username, const string&
     return index;
 }
 
-int addAdmin(vector<Account>& accounts, const string& username, const string& name, const string& password) {
+int addStaff(vector<Account>& accounts, const string& username, const string& name,
+             const string& password, const string& role) {
     AccountForm form;
     form.fullName = name;
     form.username = username;
     form.password = password;
     int index = -1;
-    createAccount(accounts, form, "admin", index);
+    createAccount(accounts, form, role, index);
     return index;
+}
+
+int addAdmin(vector<Account>& accounts, const string& username, const string& name, const string& password) {
+    return addStaff(accounts, username, name, password, "officer");
 }
 
 // ---------- tests ----------
@@ -505,6 +515,152 @@ void testAlerts() {
     check(unreadAlerts(alerts, 100002) == 0 && unreadAlerts(alerts, 100003) == 1, "reading alerts marks only your own");
 }
 
+void testFraudRules() {
+    vector<Account> accounts;
+    int ali = addCustomer(accounts, "ali_k", "Ali Khan", "garden42x");
+    long long now = 1000000;
+    Beneficiary payee;
+    payee.ownerAccount = accounts[ali].accountNumber;
+    payee.payeeAccount = 999999;
+    payee.nickname = "Sara";
+    payee.addedAt = "";
+
+    payee.addedAtSeconds = now - 2 * 24 * 60 * 60;          // saved 2 days ago
+    check(fraudReason(accounts[ali], payee, 1000000, now) == "", "Rs 10,000 to an old payee goes at once");
+    check(fraudReason(accounts[ali], payee, FRAUD_LARGE_AMOUNT, now).find("Large transfer") == 0,
+          "Rs 50,000 or more is held");
+
+    payee.addedAtSeconds = now - 60;                         // saved a minute ago
+    check(fraudReason(accounts[ali], payee, FRAUD_NEW_PAYEE_AMOUNT - 1, now) == "",
+          "a small amount to a new payee goes at once");
+    check(fraudReason(accounts[ali], payee, FRAUD_NEW_PAYEE_AMOUNT, now).find("New payee") == 0,
+          "Rs 10,000 or more to a payee added in the last 24 hours is held");
+
+    payee.addedAtSeconds = 0;                                // payee from an older version: not new
+    check(fraudReason(accounts[ali], payee, 2000000, now) == "", "payees without a time stamp count as old");
+
+    accounts[ali].passwordChangedAt = now - 60;
+    check(fraudReason(accounts[ali], payee, 100, now).find("password was changed") != string::npos,
+          "any transfer within 2 hours of a password change is held");
+    check(fraudReason(accounts[ali], payee, 100, now + FRAUD_NEW_PASSWORD_SECONDS) == "",
+          "after 2 hours the password rule no longer applies");
+}
+
+void testHoldsAndMakerChecker() {
+    BankData bank;
+    int ali = addCustomer(bank.accounts, "ali_k", "Ali Khan", "garden42x");
+    int sara = addCustomer(bank.accounts, "sara_m", "Sara Malik", "river77yy");
+    addStaff(bank.accounts, "officer1", "Bank Officer", "officer2024x", "officer");
+    addStaff(bank.accounts, "manager1", "Branch Manager", "manager2024x", "manager");
+    int aliNumber = bank.accounts[ali].accountNumber;
+    int saraNumber = bank.accounts[sara].accountNumber;
+    check(hasRole(bank.accounts, "officer") && hasRole(bank.accounts, "manager") &&
+          !isStaff(bank.accounts[ali]), "officer and manager roles");
+
+    Transaction made;
+    deposit(bank.accounts, bank.transactions, ali, 2000000, made);            // Rs 20,000
+    int heldId = 0;
+    check(holdTransfer(bank, ali, saraNumber, 1200000, "test", heldId) == "" &&
+          bank.accounts[ali].balance == 2000000 && bank.accounts[ali].heldAmount == 1200000,
+          "a held transfer moves nothing but sets the money aside");
+    check(availableBalance(bank.accounts[ali]) == 800000, "available balance leaves out money on hold");
+    check(checkWithdraw(bank.accounts, bank.transactions, ali, 900000).find("on hold") != string::npos,
+          "money on hold cannot be spent again");
+    check(dailyLeft(bank.accounts, bank.transactions, ali) == bank.accounts[ali].dailyLimit - 1200000,
+          "money on hold counts against the daily limit");
+
+    int approvalId = 0;
+    check(recommendRelease(bank, heldId, "officer1", approvalId) == "" &&
+          bank.held[findHeld(bank.held, heldId)].status == "RECOMMENDED", "the officer asks the manager");
+    check(decideApproval(bank, approvalId, "officer1", true, made).find("maker-checker") != string::npos,
+          "the person who asked cannot approve (maker-checker)");
+    check(decideApproval(bank, approvalId, "manager1", true, made) == "" &&
+          bank.accounts[ali].balance == 800000 && bank.accounts[sara].balance == 1200000 &&
+          bank.accounts[ali].heldAmount == 0, "the manager releases it and the money moves");
+    check(bank.held[findHeld(bank.held, heldId)].status == "RELEASED" && made.type == "TRANSFER_OUT",
+          "the released transfer is recorded");
+    check(decideApproval(bank, approvalId, "manager1", true, made) != "", "a request cannot be decided twice");
+
+    holdTransfer(bank, ali, saraNumber, 100000, "test", heldId);
+    check(rejectHeld(bank, heldId, "officer1") == "" && bank.accounts[ali].heldAmount == 0 &&
+          bank.accounts[ali].balance == 800000, "a stopped transfer gives the money back");
+
+    holdTransfer(bank, ali, saraNumber, 100000, "test", heldId);
+    recommendRelease(bank, heldId, "officer1", approvalId);
+    bank.accounts[ali].locked = true;                       // the customer blocked the account meanwhile
+    check(decideApproval(bank, approvalId, "manager1", true, made).find("stopped") != string::npos &&
+          bank.accounts[ali].balance == 800000 && bank.accounts[ali].heldAmount == 0,
+          "a held transfer from a locked account is not sent");
+    bank.accounts[ali].locked = false;
+
+    bank.accounts[sara].locked = true;
+    check(requestApproval(bank, "UNLOCK", saraNumber, "Customer came with CNIC", "officer1", approvalId) == "",
+          "the officer asks to unlock an account");
+    int again = 0;
+    check(requestApproval(bank, "UNLOCK", saraNumber, "Again", "officer1", again) != "",
+          "the same request cannot wait twice");
+    check(decideApproval(bank, approvalId, "manager1", false, made) == "" && bank.accounts[sara].locked,
+          "a rejected unlock keeps the account locked");
+    requestApproval(bank, "UNLOCK", saraNumber, "Customer came with CNIC", "officer1", approvalId);
+    check(decideApproval(bank, approvalId, "manager1", true, made) == "" && !bank.accounts[sara].locked,
+          "an approved unlock opens the account");
+    check(waitingApprovals(bank.approvals).empty(), "nothing is left waiting");
+    (void)aliNumber;
+}
+
+void testDevicesAndBlocking() {
+    vector<Account> accounts;
+    vector<Transaction> transactions;
+    int ali = addCustomer(accounts, "ali_k", "Ali Khan", "garden42x");
+    addStaff(accounts, "officer1", "Bank Officer", "officer2024x", "officer");
+    bool newDevice = true;
+    registerDevice(accounts[ali], "DEV-AAAAAA", 1000, newDevice);
+    check(!newDevice && accounts[ali].coolingUntil == 0, "the first device needs no cooling-off");
+    registerDevice(accounts[ali], "DEV-AAAAAA", 1500, newDevice);
+    check(!newDevice, "the same device is not new");
+    registerDevice(accounts[ali], "DEV-BBBBBB", 2000, newDevice);
+    check(newDevice && accounts[ali].coolingUntil == 2000 + DEVICE_COOLING_SECONDS && accounts[ali].deviceId == "DEV-BBBBBB",
+          "a new device starts a 2-hour cooling-off");
+
+    Transaction made;
+    deposit(accounts, transactions, ali, 100000, made);
+    accounts[ali].coolingUntil = (long long)time(0) + 1000;
+    check(checkWithdraw(accounts, transactions, ali, 100).find("new device") != string::npos,
+          "no money out during the cooling-off");
+    accounts[ali].coolingUntil = 0;
+    check(checkWithdraw(accounts, transactions, ali, 100) == "", "money out works again after it");
+
+    string cnic = accounts[ali].cnic;
+    int index = -1;
+    check(!blockByDetails(accounts, "ali_k", cnic, "16-08-2001", index) && !accounts[ali].locked,
+          "a wrong date of birth does not block");
+    check(!blockByDetails(accounts, "officer1", cnic, "15-08-2001", index), "staff accounts cannot be blocked this way");
+    check(!blockByDetails(accounts, "nobody", cnic, "15-08-2001", index), "an unknown username blocks nothing");
+    check(blockByDetails(accounts, "ALI_K", cnic, "15/08/2001", index) && accounts[ali].locked && index == ali,
+          "username, CNIC and date of birth block the account");
+    string clean;
+    check(tidyDate("1/1/2000", clean) == false && tidyDate("01/01/2000", clean) && clean == "01-01-2000",
+          "tidyDate accepts DD/MM/YYYY and DD-MM-YYYY");
+}
+
+void testComplaints() {
+    vector<Complaint> complaints;
+    int ticket = 0;
+    check(complaintCategory(2) == "Money taken without my permission" && complaintCategory(5) == "",
+          "complaint categories");
+    check(fileComplaint(complaints, 100002, "", "My transfer did not arrive.", ticket) != "", "a category is needed");
+    check(fileComplaint(complaints, 100002, complaintCategory(1), "Short", ticket) != "", "a description is needed");
+    check(fileComplaint(complaints, 100002, complaintCategory(1), "My transfer did not arrive.", ticket) == "" &&
+          ticket == 1, "a complaint gets ticket 1");
+    fileComplaint(complaints, 100003, complaintCategory(3), "I cannot log in since today.", ticket);
+    check(ticket == 2 && complaintsOf(complaints, 100002).size() == 1 && openComplaints(complaints).size() == 2,
+          "complaints are listed per customer");
+    check(closeComplaint(complaints, 1, "Ok", "officer1") != "", "a reply is needed to close a complaint");
+    check(closeComplaint(complaints, 1, "We found it and fixed it.", "officer1") == "" &&
+          complaints[0].status == "CLOSED" && openComplaints(complaints).size() == 1, "a complaint is closed with a reply");
+    check(closeComplaint(complaints, 1, "Again we fixed it.", "officer1") != "", "a closed complaint stays closed");
+}
+
 void testReceipts() {
     vector<Account> accounts;
     vector<Transaction> transactions;
@@ -549,6 +705,10 @@ int main() {
     testDailyLimits();
     testPayees();
     testAlerts();
+    testFraudRules();
+    testHoldsAndMakerChecker();
+    testDevicesAndBlocking();
+    testComplaints();
     testReceipts();
 
     cout << "\n" << passed << " passed, " << failed << " failed\n";

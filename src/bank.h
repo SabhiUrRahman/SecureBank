@@ -21,6 +21,9 @@ int nextAccountNumber(const std::vector<Account>& accounts);
 int nextTransactionId(const std::vector<Transaction>& transactions);
 bool hasCustomers(const std::vector<Account>& accounts);
 
+// Balance minus money on hold for a staff check.
+Paisa availableBalance(const Account& account);
+
 // Daily limit
 Paisa spentOn(const std::vector<Transaction>& transactions, int accountNumber, const std::string& day);  // day: "YYYY-MM-DD"
 Paisa dailyLeft(const std::vector<Account>& accounts, const std::vector<Transaction>& transactions, int accountIndex);
@@ -46,6 +49,9 @@ std::string withdraw(std::vector<Account>& accounts, std::vector<Transaction>& t
                      int accountIndex, Paisa amount, Transaction& made);
 std::string transfer(std::vector<Account>& accounts, std::vector<Transaction>& transactions,
                      int fromIndex, int toAccountNumber, Paisa amount, Transaction& made);
+// Only for a held transfer after two staff members approved it (see review.cpp).
+std::string transferApproved(std::vector<Account>& accounts, std::vector<Transaction>& transactions,
+                             int fromIndex, int toAccountNumber, Paisa amount, Transaction& made);
 
 // Reports
 std::vector<Transaction> lastTransactions(const std::vector<Transaction>& transactions,

@@ -76,9 +76,12 @@
     <ClCompile Include="src\auth.cpp" />
     <ClCompile Include="src\alerts.cpp" />
     <ClCompile Include="src\bank.cpp" />
+    <ClCompile Include="src\complaints.cpp" />
+    <ClCompile Include="src\fraud.cpp" />
     <ClCompile Include="src\kyc.cpp" />
     <ClCompile Include="src\payees.cpp" />
     <ClCompile Include="src\receipt.cpp" />
+    <ClCompile Include="src\review.cpp" />
     <ClCompile Include="src\screens.cpp" />
     <ClCompile Include="src\security.cpp" />
     <ClCompile Include="src\storage.cpp" />
@@ -89,10 +92,13 @@
     <ClInclude Include="src\auth.h" />
     <ClInclude Include="src\alerts.h" />
     <ClInclude Include="src\bank.h" />
+    <ClInclude Include="src\complaints.h" />
     <ClInclude Include="src\config.h" />
+    <ClInclude Include="src\fraud.h" />
     <ClInclude Include="src\kyc.h" />
     <ClInclude Include="src\payees.h" />
     <ClInclude Include="src\receipt.h" />
+    <ClInclude Include="src\review.h" />
     <ClInclude Include="src\screens.h" />
     <ClInclude Include="src\security.h" />
     <ClInclude Include="src\storage.h" />

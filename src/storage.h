@@ -11,6 +11,10 @@ const std::string TRANSACTIONS_FILE = "data/transactions.txt";
 const std::string ACTIVITY_FILE = "data/activity_log.txt";
 const std::string PAYEES_FILE = "data/payees.txt";
 const std::string ALERTS_FILE = "data/alerts.txt";
+const std::string HELD_FILE = "data/held_transfers.txt";
+const std::string APPROVALS_FILE = "data/approvals.txt";
+const std::string COMPLAINTS_FILE = "data/complaints.txt";
+const std::string DEVICE_FILE = "data/this_device.txt";
 const std::string RECEIPTS_FOLDER = "receipts/";
 
 bool foldersAreWritable();
@@ -25,6 +29,16 @@ int loadPayees(std::vector<Beneficiary>& payees);
 bool savePayees(const std::vector<Beneficiary>& payees);
 int loadAlerts(std::vector<Alert>& alerts);
 bool saveAlerts(const std::vector<Alert>& alerts);
+int loadHeld(std::vector<HeldTransfer>& held);
+bool saveHeld(const std::vector<HeldTransfer>& held);
+int loadApprovals(std::vector<Approval>& approvals);
+bool saveApprovals(const std::vector<Approval>& approvals);
+int loadComplaints(std::vector<Complaint>& complaints);
+bool saveComplaints(const std::vector<Complaint>& complaints);
+
+// Device ID of this computer (simulates the phone the app is installed on).
+std::string loadOrCreateDeviceId();
+std::string newDeviceId();          // a fresh random ID, for "switch to another phone"
 
 // Load or save everything at once.
 int loadBank(BankData& bank);

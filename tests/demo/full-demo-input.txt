@@ -2,6 +2,10 @@ Bank Officer
 bankadmin
 Admin2026x
 Admin2026x
+Branch Manager
+bankmanager
+Manager2026x
+Manager2026x
 2
 ali_k
 garden42x
@@ -30,7 +34,7 @@ y
 5000
 3
 
-9
+10
 1
 Sara Malik
 00000-1234567-1
@@ -49,7 +53,7 @@ y
 n
 1
 
-9
+10
 2
 bankadmin
 Admin2026x
@@ -61,7 +65,7 @@ y
 100003
 y
 
-6
+7
 2
 ali_k
 wrong1234
@@ -90,6 +94,15 @@ Sara
 y
 2580
 
+2
+20000
+
+4
+1
+12000
+y
+2580
+
 5
 1
 100003
@@ -98,7 +111,7 @@ y
 
 6
 
-8
+9
 1
 3000
 3
@@ -114,9 +127,16 @@ y
 1000
 0
 
+8
+1
+1
+My transfer of Rs 12,000 to Sara is on hold. Please check it.
+2
+3
+
 7
 
-9
+10
 2
 sara_m
 wrong1234
@@ -137,13 +157,34 @@ Admin2026x
 1
 
 3
-100003
+1
+1
 
 4
+100003
+Customer came to the branch with her CNIC
 
 5
+1
+We checked it. The manager will release your transfer today.
 
 6
+
+7
+2
+bankmanager
+Manager2026x
+2
+2
+1
+
+2
+1
+1
+
+3
+
+5
 2
 sara_m
 river77yy
@@ -154,12 +195,19 @@ river77yy
 
 7
 
-9
+10
+5
 2
 ali_k
 garden42x
 123456
-8
+4
+
+9
 4
 y
 4
+sara_m
+00000-7654321-2
+01-03-1999
+6

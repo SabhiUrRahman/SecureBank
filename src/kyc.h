@@ -17,6 +17,7 @@ std::string checkDateOfBirthOn(const std::string& text, std::string& clean,
 bool isLeapYear(int year);
 int daysInMonth(int month, int year);
 bool parseDate(const std::string& text, int& day, int& month, int& year);  // DD-MM-YYYY
+bool tidyDate(const std::string& text, std::string& clean);                // any real date -> DD-MM-YYYY
 int ageOn(int birthDay, int birthMonth, int birthYear, int day, int month, int year);
 
 // IBAN: PK + 2 check digits + 4-letter bank code + 16-digit account number

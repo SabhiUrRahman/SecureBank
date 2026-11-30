@@ -91,14 +91,14 @@ Home screen  <---------------------------+
 | 5 | Transaction PIN | MPIN/TPIN before money leaves | 4-digit PIN, stored hashed, asked before every transfer or withdrawal; 3 wrong PINs lock the account (done) |
 | 6 | Session timeout | App logs out when idle | Log out after 5 minutes without input (our choice), checked with `time()` (done) |
 | 7 | Last login shown | "Last login: ..." | Shown on every login with the failed attempts since then, and a "Block my account" option (done) |
-| 8 | Device binding | Registered devices, cap, alert, 2-hour cooling-off | This computer gets a device ID; a new device needs OTP, sends an alert, and blocks money out for 2 hours |
+| 8 | Device binding | Registered devices, cap, alert, 2-hour cooling-off | This computer gets a device ID; logging in on a new device (after the OTP) sends an alert and blocks money out for 2 hours (done) |
 | 9 | Beneficiaries | Add payee with OTP | Payees saved per customer; adding one needs OTP and sends an alert; transfers go only to saved payees (done) |
 | 10 | Limits | Default daily limits, customer can change | Daily limit per account type; lowering is instant, raising needs a code and waits 2 hours (done) |
 | 11 | Alerts | Free alert for every transaction | Alert in the inbox for every login, transaction and setting change, also for the receiver of a transfer (done) |
 | 12 | Identity check (KYC) | NADRA check; debit blocked until verified | "Pending" status; money out blocked until an officer verifies (done) |
-| 13 | Customer self-block | Helpline or app block | "Block my account now" from the menu, even before logging in |
-| 14 | Fraud rules | Monitor risky patterns | Hold a transfer for staff review when: new device + new payee + transfer, or transfer above Rs 100,000, or password changed in the last 2 hours (our rules) |
-| 15 | Maker-checker | Two people for sensitive staff actions | Officer starts, manager approves |
+| 13 | Customer self-block | Helpline or app block | "Block my account" in the menu, and from the main menu before logging in with username, CNIC and date of birth (done) |
+| 14 | Fraud rules | Monitor risky patterns | Hold a transfer for staff review when: Rs 10,000 or more to a payee added in the last 24 hours, Rs 50,000 or more, or password changed in the last 2 hours (our rules; a new device is blocked by the cooling-off instead) (done) |
+| 15 | Maker-checker | Two people for sensitive staff actions | Officer starts, manager approves; the maker can never be the checker (done) |
 | 16 | Receipts | Transaction reference you can check | Receipts checked against bank records (done) |
 | 17 | Masking | Partial account numbers and names | Done; CNIC and mobile masked the same way |
 | 18 | Audit log | Records every action | Activity log (done). Later: each line carries a hash of the previous line, so editing an old line is detected |
@@ -166,7 +166,7 @@ Each phase ends with a build, the tests, the scripted demo on GitHub Actions, an
 | **2. Account opening like a bank** (done) | CNIC, date of birth (18+), mobile, account type, MPIN, terms, IBAN with check digits, identity pending + officer verify | Invalid CNIC/age/mobile rejected; money out blocked until verified |
 | **3. Login security** (done) | OTP inbox, session timeout, last login (the PIN arrived in phase 2) | Wrong OTP 3 times; expired OTP; idle logout |
 | **4. Payees, limits, alerts** (done) | Beneficiaries with OTP, daily limits (lower now, raise after 2 hours), alert for everything | Daily limit reached; new payee alert |
-| **5. Fraud and staff** | Device ID + 2-hour cooling-off, fraud hold, officer and manager roles (maker-checker), self-block, complaints | Transfer held, then approved by two staff |
+| **5. Fraud and staff** (done) | Device ID + 2-hour cooling-off, fraud hold, officer and manager roles (maker-checker), self-block, complaints | Transfer held, then approved by two staff |
 | **6. Stronger proof** | SHA-256 from scratch, hash-chained activity log, statement by date range | Official SHA-256 test vectors; edited log line detected |
 
 ---

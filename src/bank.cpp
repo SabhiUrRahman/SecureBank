@@ -1,6 +1,8 @@
 #include "bank.h"
 #include "utils.h"
 
+#include <ctime>
+
 using namespace std;
 
 // ---------- limits ----------
@@ -42,10 +44,16 @@ Paisa spentOn(const vector<Transaction>& transactions, int accountNumber, const 
     return total;
 }
 
+// Money on hold for a staff check counts too, so holds cannot be used to get round the limit.
 Paisa dailyLeft(const vector<Account>& accounts, const vector<Transaction>& transactions, int accountIndex) {
     const Account& a = accounts[accountIndex];
-    Paisa left = a.dailyLimit - spentOn(transactions, a.accountNumber, currentDateTime().substr(0, 10));
+    Paisa left = a.dailyLimit - spentOn(transactions, a.accountNumber, currentDateTime().substr(0, 10)) -
+                 a.heldAmount;
     return left < 0 ? 0 : left;
+}
+
+Paisa availableBalance(const Account& account) {
+    return account.balance - account.heldAmount;
 }
 
 string changeDailyLimit(Account& account, Paisa newLimit, long long now, bool& raisedLater) {
@@ -191,17 +199,26 @@ static string checkAmount(Paisa amount, Paisa limit, const string& action) {
 }
 
 static string checkEnoughBalance(const Account& account, Paisa amount) {
-    if (amount > account.balance) {
+    if (amount > availableBalance(account)) {
+        if (account.heldAmount > 0) {
+            return "Not enough balance. You have " + formatMoney(availableBalance(account)) +
+                   " available (" + formatMoney(account.heldAmount) + " is on hold for a security check).";
+        }
         return "Not enough balance. You have " + formatMoney(account.balance) + ".";
     }
     return "";
 }
 
-// Money can come in at once, but it can only go out after the identity check,
-// like an Asaan account before its NADRA verification.
+// Money can come in at once, but it can only go out after the identity check
+// (like an Asaan account before its NADRA verification), and not during the
+// 2-hour cooling-off after a new device.
 static string checkMoneyOutAllowed(const Account& account) {
     if (!account.verified) {
         return "Withdrawals and transfers open after a bank officer verifies your CNIC.";
+    }
+    if ((long long)time(0) < account.coolingUntil) {
+        return "A new device was added to this account, so for your safety no money can leave it until " +
+               formatTime(account.coolingUntil) + ".";
     }
     return "";
 }
@@ -305,12 +322,9 @@ string withdraw(vector<Account>& accounts, vector<Transaction>& transactions,
     return "";
 }
 
-string transfer(vector<Account>& accounts, vector<Transaction>& transactions,
-                int fromIndex, int toAccountNumber, Paisa amount, Transaction& made) {
-    string problem = checkTransfer(accounts, transactions, fromIndex, toAccountNumber, amount);
-    if (problem != "") return problem;
-
-    // All checks passed: change both balances together.
+// Changes both balances together and records both sides. Callers check first.
+static void moveMoney(vector<Account>& accounts, vector<Transaction>& transactions,
+                      int fromIndex, int toAccountNumber, Paisa amount, Transaction& made) {
     Account& sender = accounts[fromIndex];
     Account& receiver = accounts[findAccountByNumber(accounts, toAccountNumber)];
     sender.balance -= amount;
@@ -320,6 +334,34 @@ string transfer(vector<Account>& accounts, vector<Transaction>& transactions,
                              amount, sender.balance, receiver.accountNumber);
     recordTransaction(transactions, receiver.accountNumber, "TRANSFER_IN",
                       amount, receiver.balance, sender.accountNumber);
+}
+
+string transfer(vector<Account>& accounts, vector<Transaction>& transactions,
+                int fromIndex, int toAccountNumber, Paisa amount, Transaction& made) {
+    string problem = checkTransfer(accounts, transactions, fromIndex, toAccountNumber, amount);
+    if (problem != "") return problem;
+    moveMoney(accounts, transactions, fromIndex, toAccountNumber, amount, made);
+    return "";
+}
+
+// A held transfer that two staff members approved. Its money was already set
+// aside (heldAmount) and its limits were checked when the customer asked, so here
+// only the accounts themselves are checked again.
+string transferApproved(vector<Account>& accounts, vector<Transaction>& transactions,
+                        int fromIndex, int toAccountNumber, Paisa amount, Transaction& made) {
+    string problem = checkAccountCanUseMoney(accounts, fromIndex);
+    if (problem == "") problem = checkReceiver(accounts, fromIndex, toAccountNumber);
+    if (problem == "" && amount > accounts[fromIndex].balance) {
+        problem = "The sender's balance is too low now.";
+    }
+    if (problem == "") {
+        int toIndex = findAccountByNumber(accounts, toAccountNumber);
+        if (accounts[toIndex].balance + amount > limitsFor(accounts[toIndex].accountType).maxBalance) {
+            problem = "The receiver account cannot accept this amount.";
+        }
+    }
+    if (problem != "") return problem;
+    moveMoney(accounts, transactions, fromIndex, toAccountNumber, amount, made);
     return "";
 }
 

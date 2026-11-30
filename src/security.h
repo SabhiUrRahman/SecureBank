@@ -8,6 +8,7 @@ const int MAX_FAILED_PINS = 3;     // wrong transaction PINs before an account l
 const int OTP_VALID_SECONDS = 120; // a one-time code works for 2 minutes
 const int MAX_OTP_TRIES = 3;       // wrong codes before the login has to start again
 const int SESSION_TIMEOUT_SECONDS = 300;  // log out after 5 minutes without an answer
+const long long DEVICE_COOLING_SECONDS = 2 * 60 * 60;  // no money out for 2 hours after a new device
 
 std::string makeOtp();                    // 6 random digits
 bool isSessionExpired(long long secondsWaited);

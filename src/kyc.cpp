@@ -101,6 +101,15 @@ bool parseDate(const string& text, int& day, int& month, int& year) {
     return day >= 1 && day <= daysInMonth(month, year);
 }
 
+bool tidyDate(const string& text, string& clean) {
+    int day = 0, month = 0, year = 0;
+    if (!parseDate(text, day, month, year)) {
+        return false;
+    }
+    clean = padNumber(day, 2) + "-" + padNumber(month, 2) + "-" + to_string(year);
+    return true;
+}
+
 // Full years between the birth date and the given date.
 int ageOn(int birthDay, int birthMonth, int birthYear, int day, int month, int year) {
     int age = year - birthYear;
