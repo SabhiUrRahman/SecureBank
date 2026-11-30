@@ -5,12 +5,12 @@
 ==================================================
 
 --------------------------------------------------
-  Welcome! First, set up the bank admin
+  Welcome! First, set up the bank officer (admin)
 --------------------------------------------------
-The admin can see all accounts and unlock locked ones.
+The officer verifies new customers, sees all accounts and unlocks locked ones.
 
-Admin full name: Bank Admin
-Admin username: bankadmin
+Officer full name: Bank Officer
+Officer username: bankadmin
 Password: **********
 Type the password again: **********
 Admin account created.
@@ -44,31 +44,83 @@ Choose: 2
 --------------------------------------------------
   Open a new account
 --------------------------------------------------
-3 short steps: your name, a username and a password.
+7 short steps, like opening an account at a branch.
+This is a simulation: use made-up details only. CNIC numbers must start with 00000.
 Type 0 at any step to cancel.
 
-Step 1 - Your full name: Ali Khan
-Step 2 - Choose a username (4-20 letters, digits or _): ali_k
-Step 3 - Choose a password: at least 8 characters, with a letter and a digit.
+Step 1 of 7 - Your full name: Ali Khan
+Step 2 of 7 - CNIC number (like 00000-1234567-1): 35202-1234567-1
+[!] This simulation only accepts practice CNIC numbers that start with 00000, so no real person's CNIC is ever stored. Example: 00000-1234567-1
+Step 2 of 7 - CNIC number (like 00000-1234567-1): 00000-123456
+[!] A CNIC has 13 digits, like 00000-1234567-1.
+Step 2 of 7 - CNIC number (like 00000-1234567-1): 00000-1234567-1
+Step 3 of 7 - Date of birth (DD-MM-YYYY): 31-02-2001
+[!] Please enter a real date as DD-MM-YYYY, for example 15-08-2001.
+Step 3 of 7 - Date of birth (DD-MM-YYYY): 01-01-2015
+[!] You must be 18 or older to open this account.
+Step 3 of 7 - Date of birth (DD-MM-YYYY): 15-08-2001
+Step 4 of 7 - Mobile number (like 0300-1234567): 12345
+[!] A mobile number has 11 digits and starts with 03, like 0300-1234567.
+Step 4 of 7 - Mobile number (like 0300-1234567): 03001234567
+
+--------------------------------------------------
+  Step 5 of 7 - Account type
+--------------------------------------------------
+1. Asaan account: everyday use, withdraw up to Rs 25,000.00, send up to Rs 50,000.00 at a time
+2. Current account: higher limits, withdraw up to Rs 50,000.00, send up to Rs 100,000.00 at a time
+3. Cancel
+Choose: 2
+Step 6 of 7 - Choose a username (4-20 letters, digits or _): ali_k
+Now choose a password: at least 8 characters, with a letter and a digit.
 Password: *********
 Type the password again: *********
+Step 7 of 7 - Transaction PIN: 4 digits you type before money leaves your account.
+Transaction PIN (4 digits): ****
+[!] Do not use digits in a row (like 1234 or 4321).
+Transaction PIN (4 digits): ****
+Type the PIN again: ****
 
 --------------------------------------------------
   Please check your details
 --------------------------------------------------
-Full name : Ali Khan
-Username  : ali_k
-Open this account? (y/n): y
+Full name     : Ali Khan
+CNIC          : 00000-1234567-1
+Date of birth : 15-08-2001
+Mobile        : 0300-1234567
+Account type  : Current account
+Username      : ali_k
+Are these details correct? (y/n): y
 
+--------------------------------------------------
+  Terms (short version)
+--------------------------------------------------
+1. Simulation for learning. Not a real bank. No real money.
+2. Keep your password and PIN secret. The bank will never ask for them.
+3. Deposits work right away. Withdrawals and transfers open after a bank officer
+   checks your CNIC.
+4. 3 wrong passwords or 3 wrong PINs lock the account until an officer unlocks it.
+Do you agree to these terms? (y/n): y
+
+--------------------------------------------------
+  Welcome to SecureBank
+--------------------------------------------------
 Your account is open. Your account number is 100002.
-Share this number with people who send you money. Never share your password.
+IBAN           : PK32 DEMO 0000 0000 0010 0002
+Account type   : Current account
+Identity check : pending
+
+You can deposit money now. Withdrawals and transfers open after a bank officer
+checks your CNIC. Share your account number or IBAN to receive money;
+never share your password or PIN.
+
 You are now logged in. Your balance is Rs 0.00.
 Make your first deposit now? (y/n): y
 
 --------------------------------------------------
-  Deposit
+  Deposit (cash at branch or ATM)
 --------------------------------------------------
 Balance: Rs 0.00
+Limit per deposit: Rs 500,000.00
 Amount to deposit (Rs, 0 to cancel): 5000
 
 ==================================================
@@ -89,24 +141,309 @@ This is a simulation. Never use it as proof of payment.
 Receipt saved: receipts/receipt_000001.txt
 
 --------------------------------------------------
-  Welcome, Ali Khan  |  **0002  |  Rs 5,000.00
+  Welcome, Ali Khan  |  **0002  |  Rs 5,000.00  |  identity check pending
 --------------------------------------------------
-1. Check balance
+1. Account details
 2. Deposit
 3. Withdraw
 4. Transfer money
 5. Mini statement
 6. Change password
-7. Log out
+7. Change transaction PIN
+8. Log out
+Choose: 3
+
+--------------------------------------------------
+  Withdraw
+--------------------------------------------------
+[!] Withdrawals and transfers open after a bank officer verifies your CNIC.
+You can already deposit money and receive transfers.
+
+Press Enter to continue...
+
+--------------------------------------------------
+  Welcome, Ali Khan  |  **0002  |  Rs 5,000.00  |  identity check pending
+--------------------------------------------------
+1. Account details
+2. Deposit
+3. Withdraw
+4. Transfer money
+5. Mini statement
+6. Change password
+7. Change transaction PIN
+8. Log out
+Choose: 8
+Logged out. See you soon.
+
+--------------------------------------------------
+  SecureBank - Main menu
+--------------------------------------------------
+1. Open a new account
+2. Log in
+3. Verify a receipt
+4. Exit
+Choose: 1
+
+--------------------------------------------------
+  Open a new account
+--------------------------------------------------
+7 short steps, like opening an account at a branch.
+This is a simulation: use made-up details only. CNIC numbers must start with 00000.
+Type 0 at any step to cancel.
+
+Step 1 of 7 - Your full name: Sara Malik
+Step 2 of 7 - CNIC number (like 00000-1234567-1): 00000-1234567-1
+[!] An account with this CNIC already exists. Log in instead, or visit a branch if you forgot your details.
+Step 2 of 7 - CNIC number (like 00000-1234567-1): 00000-7654321-2
+Step 3 of 7 - Date of birth (DD-MM-YYYY): 01/03/1999
+Step 4 of 7 - Mobile number (like 0300-1234567): 0321-7654321
+
+--------------------------------------------------
+  Step 5 of 7 - Account type
+--------------------------------------------------
+1. Asaan account: everyday use, withdraw up to Rs 25,000.00, send up to Rs 50,000.00 at a time
+2. Current account: higher limits, withdraw up to Rs 50,000.00, send up to Rs 100,000.00 at a time
+3. Cancel
+Choose: 1
+Step 6 of 7 - Choose a username (4-20 letters, digits or _): sara_m
+Now choose a password: at least 8 characters, with a letter and a digit.
+Password: *********
+Type the password again: *********
+Step 7 of 7 - Transaction PIN: 4 digits you type before money leaves your account.
+Transaction PIN (4 digits): ****
+Type the PIN again: ****
+
+--------------------------------------------------
+  Please check your details
+--------------------------------------------------
+Full name     : Sara Malik
+CNIC          : 00000-7654321-2
+Date of birth : 01-03-1999
+Mobile        : 0321-7654321
+Account type  : Asaan account
+Username      : sara_m
+Are these details correct? (y/n): y
+
+--------------------------------------------------
+  Terms (short version)
+--------------------------------------------------
+1. Simulation for learning. Not a real bank. No real money.
+2. Keep your password and PIN secret. The bank will never ask for them.
+3. Deposits work right away. Withdrawals and transfers open after a bank officer
+   checks your CNIC.
+4. 3 wrong passwords or 3 wrong PINs lock the account until an officer unlocks it.
+Do you agree to these terms? (y/n): y
+
+--------------------------------------------------
+  Welcome to SecureBank
+--------------------------------------------------
+Your account is open. Your account number is 100003.
+IBAN           : PK05 DEMO 0000 0000 0010 0003
+Account type   : Asaan account
+Identity check : pending
+
+You can deposit money now. Withdrawals and transfers open after a bank officer
+checks your CNIC. Share your account number or IBAN to receive money;
+never share your password or PIN.
+
+You are now logged in. Your balance is Rs 0.00.
+Make your first deposit now? (y/n): n
+
+--------------------------------------------------
+  Welcome, Sara Malik  |  **0003  |  Rs 0.00  |  identity check pending
+--------------------------------------------------
+1. Account details
+2. Deposit
+3. Withdraw
+4. Transfer money
+5. Mini statement
+6. Change password
+7. Change transaction PIN
+8. Log out
+Choose: 1
+
+--------------------------------------------------
+  Your account
+--------------------------------------------------
+Name           : Sara Malik
+Account number : 100003
+IBAN           : PK05 DEMO 0000 0000 0010 0003
+Account type   : Asaan account
+Identity check : pending (visit a branch officer)
+Mobile         : ****-***4321
+Balance        : Rs 0.00
+Limits         : withdraw up to Rs 25,000.00, send up to Rs 50,000.00 at a time, deposit up to Rs 100,000.00
+
+Press Enter to continue...
+
+--------------------------------------------------
+  Welcome, Sara Malik  |  **0003  |  Rs 0.00  |  identity check pending
+--------------------------------------------------
+1. Account details
+2. Deposit
+3. Withdraw
+4. Transfer money
+5. Mini statement
+6. Change password
+7. Change transaction PIN
+8. Log out
+Choose: 8
+Logged out. See you soon.
+
+--------------------------------------------------
+  SecureBank - Main menu
+--------------------------------------------------
+1. Open a new account
+2. Log in
+3. Verify a receipt
+4. Exit
+Choose: 2
+
+--------------------------------------------------
+  Log in
+--------------------------------------------------
+Username: bankadmin
+Password: **********
+
+--------------------------------------------------
+  Bank officer: Bank Officer
+--------------------------------------------------
+1. View all accounts
+2. Verify a new customer
+3. Unlock an account
+4. Total money in the bank
+5. Recent activity log
+6. Log out
+Choose: 2
+
+--------------------------------------------------
+  Verify a new customer (identity check)
+--------------------------------------------------
+100002  Ali Khan  CNIC *****-****567-1  opened 2026-11-30 12:00:00
+100003  Sara Malik  CNIC *****-****321-2  opened 2026-11-30 12:00:00
+Account number to verify (0 to cancel): 100002
+
+--------------------------------------------------
+  Customer details
+--------------------------------------------------
+Name          : Ali Khan
+CNIC          : 00000-1234567-1
+Date of birth : 15-08-2001
+Mobile        : 0300-1234567
+Account type  : Current account
+
+In a real branch the officer now checks the original CNIC and NADRA biometrics.
+Do the CNIC and the person match these details? (y/n): y
+Account 100002 is verified. Withdrawals and transfers are now open.
+
+Press Enter to continue...
+
+--------------------------------------------------
+  Bank officer: Bank Officer
+--------------------------------------------------
+1. View all accounts
+2. Verify a new customer
+3. Unlock an account
+4. Total money in the bank
+5. Recent activity log
+6. Log out
+Choose: 2
+
+--------------------------------------------------
+  Verify a new customer (identity check)
+--------------------------------------------------
+100003  Sara Malik  CNIC *****-****321-2  opened 2026-11-30 12:00:00
+Account number to verify (0 to cancel): 100003
+
+--------------------------------------------------
+  Customer details
+--------------------------------------------------
+Name          : Sara Malik
+CNIC          : 00000-7654321-2
+Date of birth : 01-03-1999
+Mobile        : 0321-7654321
+Account type  : Asaan account
+
+In a real branch the officer now checks the original CNIC and NADRA biometrics.
+Do the CNIC and the person match these details? (y/n): y
+Account 100003 is verified. Withdrawals and transfers are now open.
+
+Press Enter to continue...
+
+--------------------------------------------------
+  Bank officer: Bank Officer
+--------------------------------------------------
+1. View all accounts
+2. Verify a new customer
+3. Unlock an account
+4. Total money in the bank
+5. Recent activity log
+6. Log out
+Choose: 6
+Logged out.
+
+--------------------------------------------------
+  SecureBank - Main menu
+--------------------------------------------------
+1. Open a new account
+2. Log in
+3. Verify a receipt
+4. Exit
+Choose: 2
+
+--------------------------------------------------
+  Log in
+--------------------------------------------------
+Username: ali_k
+Password: *********
+
+--------------------------------------------------
+  Welcome, Ali Khan  |  **0002  |  Rs 5,000.00
+--------------------------------------------------
+1. Account details
+2. Deposit
+3. Withdraw
+4. Transfer money
+5. Mini statement
+6. Change password
+7. Change transaction PIN
+8. Log out
 Choose: 3
 
 --------------------------------------------------
   Withdraw
 --------------------------------------------------
 Balance: Rs 5,000.00
+Limit per withdrawal: Rs 50,000.00
 Amount to withdraw (Rs, 0 to cancel): 999999
 [!] One withdrawal can be at most Rs 50,000.00.
 Amount to withdraw (Rs, 0 to cancel): 1000.50
+Transaction PIN: ****
+[!] Wrong PIN. 2 tries left before the account locks.
+Nothing was taken from your account.
+
+Press Enter to continue...
+
+--------------------------------------------------
+  Welcome, Ali Khan  |  **0002  |  Rs 5,000.00
+--------------------------------------------------
+1. Account details
+2. Deposit
+3. Withdraw
+4. Transfer money
+5. Mini statement
+6. Change password
+7. Change transaction PIN
+8. Log out
+Choose: 3
+
+--------------------------------------------------
+  Withdraw
+--------------------------------------------------
+Balance: Rs 5,000.00
+Limit per withdrawal: Rs 50,000.00
+Amount to withdraw (Rs, 0 to cancel): 1000.50
+Transaction PIN: ****
 
 ==================================================
                 SECUREBANK RECEIPT
@@ -130,136 +467,21 @@ Press Enter to continue...
 --------------------------------------------------
   Welcome, Ali Khan  |  **0002  |  Rs 3,999.50
 --------------------------------------------------
-1. Check balance
+1. Account details
 2. Deposit
 3. Withdraw
 4. Transfer money
 5. Mini statement
 6. Change password
-7. Log out
+7. Change transaction PIN
+8. Log out
 Choose: 4
 
 --------------------------------------------------
   Transfer money
 --------------------------------------------------
 Balance: Rs 3,999.50
-Receiver account number (0 to cancel): 100003
-[!] Receiver account not found. Check the number and try again.
-Receiver account number (0 to cancel): 0
-Cancelled. Nothing was sent.
-
-Press Enter to continue...
-
---------------------------------------------------
-  Welcome, Ali Khan  |  **0002  |  Rs 3,999.50
---------------------------------------------------
-1. Check balance
-2. Deposit
-3. Withdraw
-4. Transfer money
-5. Mini statement
-6. Change password
-7. Log out
-Choose: 7
-Logged out. See you soon.
-
---------------------------------------------------
-  SecureBank - Main menu
---------------------------------------------------
-1. Open a new account
-2. Log in
-3. Verify a receipt
-4. Exit
-Choose: 1
-
---------------------------------------------------
-  Open a new account
---------------------------------------------------
-3 short steps: your name, a username and a password.
-Type 0 at any step to cancel.
-
-Step 1 - Your full name: Sara Malik
-Step 2 - Choose a username (4-20 letters, digits or _): sara_m
-Step 3 - Choose a password: at least 8 characters, with a letter and a digit.
-Password: *********
-Type the password again: *********
-
---------------------------------------------------
-  Please check your details
---------------------------------------------------
-Full name : Sara Malik
-Username  : sara_m
-Open this account? (y/n): y
-
-Your account is open. Your account number is 100003.
-Share this number with people who send you money. Never share your password.
-You are now logged in. Your balance is Rs 0.00.
-Make your first deposit now? (y/n): n
-
---------------------------------------------------
-  Welcome, Sara Malik  |  **0003  |  Rs 0.00
---------------------------------------------------
-1. Check balance
-2. Deposit
-3. Withdraw
-4. Transfer money
-5. Mini statement
-6. Change password
-7. Log out
-Choose: 3
-
---------------------------------------------------
-  Withdraw
---------------------------------------------------
-[!] Your balance is Rs 0.00, so there is nothing to withdraw.
-Deposit money now? (y/n): n
-
-Press Enter to continue...
-
---------------------------------------------------
-  Welcome, Sara Malik  |  **0003  |  Rs 0.00
---------------------------------------------------
-1. Check balance
-2. Deposit
-3. Withdraw
-4. Transfer money
-5. Mini statement
-6. Change password
-7. Log out
-Choose: 7
-Logged out. See you soon.
-
---------------------------------------------------
-  SecureBank - Main menu
---------------------------------------------------
-1. Open a new account
-2. Log in
-3. Verify a receipt
-4. Exit
-Choose: 2
-
---------------------------------------------------
-  Log in
---------------------------------------------------
-Username: ali_k
-Password: *********
-
---------------------------------------------------
-  Welcome, Ali Khan  |  **0002  |  Rs 3,999.50
---------------------------------------------------
-1. Check balance
-2. Deposit
-3. Withdraw
-4. Transfer money
-5. Mini statement
-6. Change password
-7. Log out
-Choose: 4
-
---------------------------------------------------
-  Transfer money
---------------------------------------------------
-Balance: Rs 3,999.50
+Limit per transfer: Rs 100,000.00
 Receiver account number (0 to cancel): 100002
 [!] You cannot transfer to your own account.
 Receiver account number (0 to cancel): 100003
@@ -269,7 +491,7 @@ Amount to send (Rs, 0 to cancel): 5000
 [!] Not enough balance. You have Rs 3,999.50.
 Amount to send (Rs, 0 to cancel): 1500
 Send Rs 1,500.00 to **0003? (y/n): y
-Enter your password to confirm: *********
+Transaction PIN: ****
 
 ==================================================
                 SECUREBANK RECEIPT
@@ -294,13 +516,14 @@ Press Enter to continue...
 --------------------------------------------------
   Welcome, Ali Khan  |  **0002  |  Rs 2,499.50
 --------------------------------------------------
-1. Check balance
+1. Account details
 2. Deposit
 3. Withdraw
 4. Transfer money
 5. Mini statement
 6. Change password
-7. Log out
+7. Change transaction PIN
+8. Log out
 Choose: 5
 
 --------------------------------------------------
@@ -318,14 +541,39 @@ Press Enter to continue...
 --------------------------------------------------
   Welcome, Ali Khan  |  **0002  |  Rs 2,499.50
 --------------------------------------------------
-1. Check balance
+1. Account details
 2. Deposit
 3. Withdraw
 4. Transfer money
 5. Mini statement
 6. Change password
-7. Log out
+7. Change transaction PIN
+8. Log out
 Choose: 7
+
+--------------------------------------------------
+  Change transaction PIN
+--------------------------------------------------
+Current PIN: ****
+Now choose your new PIN.
+Transaction PIN (4 digits): ****
+Type the PIN again: ****
+PIN changed.
+
+Press Enter to continue...
+
+--------------------------------------------------
+  Welcome, Ali Khan  |  **0002  |  Rs 2,499.50
+--------------------------------------------------
+1. Account details
+2. Deposit
+3. Withdraw
+4. Transfer money
+5. Mini statement
+6. Change password
+7. Change transaction PIN
+8. Log out
+Choose: 8
 Logged out. See you soon.
 
 --------------------------------------------------
@@ -372,7 +620,7 @@ Choose: 1
 --------------------------------------------------
 Username: sara_m
 Password: *********
-[!] Too many wrong passwords. This account is now locked. Ask the bank admin to unlock it.
+[!] Too many wrong passwords. This account is now locked. Ask a bank officer to unlock it.
 
 --------------------------------------------------
   SecureBank - Main menu
@@ -388,7 +636,7 @@ Choose: 2
 --------------------------------------------------
 Username: sara_m
 Password: *********
-[!] This account is locked after too many wrong passwords. Ask the bank admin to unlock it.
+[!] This account is locked to keep your money safe. Ask a bank officer to unlock it.
 
 --------------------------------------------------
   SecureBank - Main menu
@@ -422,34 +670,36 @@ Username: bankadmin
 Password: **********
 
 --------------------------------------------------
-  Admin: Bank Admin
+  Bank officer: Bank Officer
 --------------------------------------------------
 1. View all accounts
-2. Unlock an account
-3. Total money in the bank
-4. Recent activity log
-5. Log out
+2. Verify a new customer
+3. Unlock an account
+4. Total money in the bank
+5. Recent activity log
+6. Log out
 Choose: 1
 
 --------------------------------------------------
   All accounts
 --------------------------------------------------
-Number    Username        Name                  Role                   Balance  Status
-100001    bankadmin       Bank Admin            admin                  Rs 0.00  active
-100002    ali_k           Ali Khan              customer           Rs 2,499.50  active
-100003    sara_m          Sara Malik            customer           Rs 1,500.00  LOCKED
+Number   Username     Name              Type                      Balance  Status
+100001   bankadmin    Bank Officer      -                         Rs 0.00  staff
+100002   ali_k        Ali Khan          Current account       Rs 2,499.50  verified
+100003   sara_m       Sara Malik        Asaan account         Rs 1,500.00  LOCKED
 
 Press Enter to continue...
 
 --------------------------------------------------
-  Admin: Bank Admin
+  Bank officer: Bank Officer
 --------------------------------------------------
 1. View all accounts
-2. Unlock an account
-3. Total money in the bank
-4. Recent activity log
-5. Log out
-Choose: 2
+2. Verify a new customer
+3. Unlock an account
+4. Total money in the bank
+5. Recent activity log
+6. Log out
+Choose: 3
 
 --------------------------------------------------
   Unlock an account
@@ -461,40 +711,42 @@ Account 100003 is unlocked. The customer can log in again.
 Press Enter to continue...
 
 --------------------------------------------------
-  Admin: Bank Admin
+  Bank officer: Bank Officer
 --------------------------------------------------
 1. View all accounts
-2. Unlock an account
-3. Total money in the bank
-4. Recent activity log
-5. Log out
-Choose: 3
+2. Verify a new customer
+3. Unlock an account
+4. Total money in the bank
+5. Recent activity log
+6. Log out
+Choose: 4
 
 Total of all balances: Rs 3,999.50
 
 Press Enter to continue...
 
 --------------------------------------------------
-  Admin: Bank Admin
+  Bank officer: Bank Officer
 --------------------------------------------------
 1. View all accounts
-2. Unlock an account
-3. Total money in the bank
-4. Recent activity log
-5. Log out
-Choose: 4
+2. Verify a new customer
+3. Unlock an account
+4. Total money in the bank
+5. Recent activity log
+6. Log out
+Choose: 5
 
 --------------------------------------------------
   Recent activity (last 15)
 --------------------------------------------------
-2026-11-30 12:00:00 | DEPOSIT receipt=000001 | ali_k
-2026-11-30 12:00:00 | WITHDRAW receipt=000002 | ali_k
-2026-11-30 12:00:00 | LOGOUT | ali_k
-2026-11-30 12:00:00 | ACCOUNT_CREATED | sara_m
-2026-11-30 12:00:00 | LOGIN_OK new account | sara_m
-2026-11-30 12:00:00 | LOGOUT | sara_m
+2026-11-30 12:00:00 | VERIFIED account=100002 | bankadmin
+2026-11-30 12:00:00 | VERIFIED account=100003 | bankadmin
+2026-11-30 12:00:00 | LOGOUT | bankadmin
 2026-11-30 12:00:00 | LOGIN_OK | ali_k
+2026-11-30 12:00:00 | PIN_WRONG | ali_k
+2026-11-30 12:00:00 | WITHDRAW receipt=000002 | ali_k
 2026-11-30 12:00:00 | TRANSFER receipt=000003 | ali_k
+2026-11-30 12:00:00 | PIN_CHANGED | ali_k
 2026-11-30 12:00:00 | LOGOUT | ali_k
 2026-11-30 12:00:00 | LOGIN_FAILED | sara_m
 2026-11-30 12:00:00 | LOGIN_FAILED | sara_m
@@ -506,15 +758,70 @@ Choose: 4
 Press Enter to continue...
 
 --------------------------------------------------
-  Admin: Bank Admin
+  Bank officer: Bank Officer
 --------------------------------------------------
 1. View all accounts
-2. Unlock an account
-3. Total money in the bank
-4. Recent activity log
-5. Log out
-Choose: 5
+2. Verify a new customer
+3. Unlock an account
+4. Total money in the bank
+5. Recent activity log
+6. Log out
+Choose: 6
 Logged out.
+
+--------------------------------------------------
+  SecureBank - Main menu
+--------------------------------------------------
+1. Open a new account
+2. Log in
+3. Verify a receipt
+4. Exit
+Choose: 2
+
+--------------------------------------------------
+  Log in
+--------------------------------------------------
+Username: sara_m
+Password: *********
+
+--------------------------------------------------
+  Welcome, Sara Malik  |  **0003  |  Rs 1,500.00
+--------------------------------------------------
+1. Account details
+2. Deposit
+3. Withdraw
+4. Transfer money
+5. Mini statement
+6. Change password
+7. Change transaction PIN
+8. Log out
+Choose: 3
+
+--------------------------------------------------
+  Withdraw
+--------------------------------------------------
+Balance: Rs 1,500.00
+Limit per withdrawal: Rs 25,000.00
+Amount to withdraw (Rs, 0 to cancel): 30000
+[!] One withdrawal can be at most Rs 25,000.00.
+Amount to withdraw (Rs, 0 to cancel): 0
+Cancelled. Nothing changed.
+
+Press Enter to continue...
+
+--------------------------------------------------
+  Welcome, Sara Malik  |  **0003  |  Rs 1,500.00
+--------------------------------------------------
+1. Account details
+2. Deposit
+3. Withdraw
+4. Transfer money
+5. Mini statement
+6. Change password
+7. Change transaction PIN
+8. Log out
+Choose: 8
+Logged out. See you soon.
 
 --------------------------------------------------
   SecureBank - Main menu

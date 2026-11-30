@@ -75,6 +75,7 @@
     <ClCompile Include="src\main.cpp" />
     <ClCompile Include="src\auth.cpp" />
     <ClCompile Include="src\bank.cpp" />
+    <ClCompile Include="src\kyc.cpp" />
     <ClCompile Include="src\receipt.cpp" />
     <ClCompile Include="src\screens.cpp" />
     <ClCompile Include="src\security.cpp" />
@@ -86,6 +87,7 @@
     <ClInclude Include="src\auth.h" />
     <ClInclude Include="src\bank.h" />
     <ClInclude Include="src\config.h" />
+    <ClInclude Include="src\kyc.h" />
     <ClInclude Include="src\receipt.h" />
     <ClInclude Include="src\screens.h" />
     <ClInclude Include="src\security.h" />

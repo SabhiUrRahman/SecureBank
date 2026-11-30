@@ -2,6 +2,7 @@
 #include "config.h"
 #include "ui.h"
 #include "utils.h"
+#include "kyc.h"
 #include "security.h"
 #include "storage.h"
 #include "bank.h"
@@ -63,15 +64,70 @@ static string askFreeUsername(const BankData& bank, const string& prompt) {
     }
 }
 
-// Money only leaves an account after the owner types the password again.
-static bool confirmWithPassword(const BankData& bank, int index) {
-    const Account& me = bank.accounts[index];
-    string password = readPassword("Enter your password to confirm: ");
-    if (passwordMatches(password, me.salt, me.passwordHash)) {
+// Asks for one personal detail until it passes its check. 'kind' is "cnic",
+// "dob" or "mobile". Returns the tidy value, or "" if the user types 0.
+static string askDetail(const BankData& bank, const string& prompt, const string& kind) {
+    while (true) {
+        string text = readLine(prompt);
+        if (text == "0") {
+            return "";
+        }
+        string clean = "";
+        string problem = "";
+        if (kind == "cnic") {
+            problem = checkCnic(text, clean);
+            if (problem == "" && findAccountByCnic(bank.accounts, clean) != -1) {
+                problem = "An account with this CNIC already exists. Log in instead, "
+                          "or visit a branch if you forgot your details.";
+            }
+        } else if (kind == "dob") {
+            problem = checkDateOfBirth(text, clean);
+        } else {
+            problem = checkMobile(text, clean);
+        }
+        if (problem == "") {
+            return clean;
+        }
+        showError(problem);
+    }
+}
+
+static string limitsText(const string& accountType) {
+    Limits limits = limitsFor(accountType);
+    return "withdraw up to " + formatMoney(limits.maxWithdraw) + ", send up to " +
+           formatMoney(limits.maxTransfer) + " at a time";
+}
+
+// Money only leaves an account after the owner types the 4-digit transaction PIN.
+// 3 wrong PINs in a row lock the account.
+static bool confirmWithPin(BankData& bank, int index) {
+    Account& me = bank.accounts[index];
+    if (me.pinHash == "") {
+        // Accounts opened before PINs existed set one the first time they need it.
+        showInfo("You have not set a transaction PIN yet. Please set one now.");
+        setPin(me, askNewPin());
+        saveOrWarn(bank);
+        logActivity("PIN_SET", me.username);
+    }
+    string event = "";
+    string problem = checkPin(me, readPassword("Transaction PIN: "), event);
+    saveOrWarn(bank);                    // wrong-PIN counts are saved too
+    if (problem == "") {
         return true;
     }
-    logActivity("CONFIRM_PASSWORD_WRONG", me.username);
-    showError("Wrong password. Nothing was sent.");
+    logActivity(event, me.username);
+    showError(problem);
+    showInfo("Nothing was taken from your account.");
+    return false;
+}
+
+// Money in works at once; money out waits for the identity check.
+static bool moneyOutAllowed(const BankData& bank, int index) {
+    if (bank.accounts[index].verified) {
+        return true;
+    }
+    showError("Withdrawals and transfers open after a bank officer verifies your CNIC.");
+    showInfo("You can already deposit money and receive transfers.");
     return false;
 }
 
@@ -101,44 +157,94 @@ static void offerDeposit(BankData& bank, int index) {
 // Opening an account and logging in
 // =====================================================================
 
+static int cancelOpening() {
+    showInfo("Cancelled. No account was opened.");
+    return -1;
+}
+
+// Step 5: returns "asaan", "current", or "" when cancelled.
+static string askAccountType() {
+    int choice = showMenu("Step 5 of 7 - Account type",
+                          {"Asaan account: everyday use, " + limitsText("asaan"),
+                           "Current account: higher limits, " + limitsText("current"),
+                           "Cancel"});
+    if (choice == 1) return "asaan";
+    if (choice == 2) return "current";
+    return "";
+}
+
 // Returns the index of the new account, or -1 if the user cancelled.
 static int openAccountFlow(BankData& bank) {
     printTitle("Open a new account");
-    showInfo("3 short steps: your name, a username and a password.");
+    showInfo("7 short steps, like opening an account at a branch.");
+    showInfo("This is a simulation: use made-up details only. CNIC numbers must start with " +
+             DEMO_CNIC_PREFIX + ".");
     showInfo("Type 0 at any step to cancel.\n");
 
-    string fullName = askFullName("Step 1 - Your full name: ");
-    if (fullName == "") {
-        showInfo("Cancelled. No account was opened.");
-        return -1;
-    }
-    string username = askFreeUsername(bank, "Step 2 - Choose a username (4-20 letters, digits or _): ");
-    if (username == "") {
-        showInfo("Cancelled. No account was opened.");
-        return -1;
-    }
-    showInfo("Step 3 - Choose a password: at least 8 characters, with a letter and a digit.");
-    string password = askNewPassword(username);
+    AccountForm form;
+    form.fullName = askFullName("Step 1 of 7 - Your full name: ");
+    if (form.fullName == "") return cancelOpening();
+
+    form.cnic = askDetail(bank, "Step 2 of 7 - CNIC number (like 00000-1234567-1): ", "cnic");
+    if (form.cnic == "") return cancelOpening();
+
+    form.dateOfBirth = askDetail(bank, "Step 3 of 7 - Date of birth (DD-MM-YYYY): ", "dob");
+    if (form.dateOfBirth == "") return cancelOpening();
+
+    form.mobile = askDetail(bank, "Step 4 of 7 - Mobile number (like 0300-1234567): ", "mobile");
+    if (form.mobile == "") return cancelOpening();
+
+    form.accountType = askAccountType();
+    if (form.accountType == "") return cancelOpening();
+
+    form.username = askFreeUsername(bank, "Step 6 of 7 - Choose a username (4-20 letters, digits or _): ");
+    if (form.username == "") return cancelOpening();
+    showInfo("Now choose a password: at least 8 characters, with a letter and a digit.");
+    form.password = askNewPassword(form.username);
+
+    showInfo("Step 7 of 7 - Transaction PIN: 4 digits you type before money leaves your account.");
+    form.pin = askNewPin();
 
     printTitle("Please check your details");
-    showInfo("Full name : " + fullName);
-    showInfo("Username  : " + username);
-    if (!askYesNo("Open this account?")) {
-        showInfo("Cancelled. No account was opened.");
+    showInfo("Full name     : " + form.fullName);
+    showInfo("CNIC          : " + form.cnic);
+    showInfo("Date of birth : " + form.dateOfBirth);
+    showInfo("Mobile        : " + form.mobile);
+    showInfo("Account type  : " + accountTypeLabel(form.accountType));
+    showInfo("Username      : " + form.username);
+    if (!askYesNo("Are these details correct?")) {
+        showInfo("Nothing was saved. Choose 'Open a new account' again to start over.");
         return -1;
+    }
+
+    printTitle("Terms (short version)");
+    showInfo("1. " + DEMO_NOTICE);
+    showInfo("2. Keep your password and PIN secret. The bank will never ask for them.");
+    showInfo("3. Deposits work right away. Withdrawals and transfers open after a bank officer");
+    showInfo("   checks your CNIC.");
+    showInfo("4. 3 wrong passwords or 3 wrong PINs lock the account until an officer unlocks it.");
+    if (!askYesNo("Do you agree to these terms?")) {
+        return cancelOpening();
     }
 
     int index = -1;
-    string problem = createAccount(bank.accounts, username, fullName, password, "customer", index);
+    string problem = createAccount(bank.accounts, form, "customer", index);
     if (problem != "") {
         showError(problem);
         return -1;
     }
     saveOrWarn(bank);
-    logActivity("ACCOUNT_CREATED", username);
-    showInfo("\nYour account is open. Your account number is " +
-             to_string(bank.accounts[index].accountNumber) + ".");
-    showInfo("Share this number with people who send you money. Never share your password.");
+    logActivity("ACCOUNT_CREATED", form.username);
+
+    const Account& me = bank.accounts[index];
+    printTitle("Welcome to " + BANK_NAME);
+    showInfo("Your account is open. Your account number is " + to_string(me.accountNumber) + ".");
+    showInfo("IBAN           : " + formatIban(makeIban(me.accountNumber)));
+    showInfo("Account type   : " + accountTypeLabel(me.accountType));
+    showInfo("Identity check : pending");
+    showInfo("\nYou can deposit money now. Withdrawals and transfers open after a bank officer");
+    showInfo("checks your CNIC. Share your account number or IBAN to receive money;");
+    showInfo("never share your password or PIN.");
     return index;
 }
 
@@ -149,7 +255,7 @@ static void openAccountAndStart(BankData& bank) {
         return;
     }
     logActivity("LOGIN_OK new account", bank.accounts[index].username);
-    showInfo("You are now logged in. Your balance is Rs 0.00.");
+    showInfo("\nYou are now logged in. Your balance is Rs 0.00.");
     if (askYesNo("Make your first deposit now?")) {
         cashFlow(bank, index, true);
     }
@@ -179,7 +285,7 @@ static void loginFlow(BankData& bank) {
 
         showError(problem);
         if (event == "ACCOUNT_LOCKED" || event == "LOGIN_WHILE_LOCKED") {
-            return;                          // only the admin can help now
+            return;                          // only a bank officer can help now
         }
 
         // We never say whether the username exists (that would help attackers
@@ -202,42 +308,66 @@ static void loginFlow(BankData& bank) {
 
 // Deposit and withdrawal follow the same steps, so one function does both.
 static void cashFlow(BankData& bank, int index, bool isDeposit) {
-    printTitle(isDeposit ? "Deposit" : "Withdraw");
+    printTitle(isDeposit ? "Deposit (cash at branch or ATM)" : "Withdraw");
+    const Account& me = bank.accounts[index];
 
-    if (!isDeposit && bank.accounts[index].balance == 0) {
-        showError("Your balance is Rs 0.00, so there is nothing to withdraw.");
-        offerDeposit(bank, index);
-        return;
+    if (!isDeposit) {
+        if (!moneyOutAllowed(bank, index)) {
+            return;
+        }
+        if (me.balance == 0) {
+            showError("Your balance is Rs 0.00, so there is nothing to withdraw.");
+            offerDeposit(bank, index);
+            return;
+        }
     }
-    showInfo("Balance: " + formatMoney(bank.accounts[index].balance));
+    Limits limits = limitsFor(me.accountType);
+    showInfo("Balance: " + formatMoney(me.balance));
+    showInfo(isDeposit ? "Limit per deposit: " + formatMoney(limits.maxDeposit)
+                       : "Limit per withdrawal: " + formatMoney(limits.maxWithdraw));
     string prompt = isDeposit ? "Amount to deposit (Rs, 0 to cancel): "
                               : "Amount to withdraw (Rs, 0 to cancel): ";
 
+    Paisa amount = 0;
     while (true) {
-        Paisa amount = 0;
         if (!askAmount(prompt, amount)) {
             showInfo("Cancelled. Nothing changed.");
             return;
         }
-        Transaction made;
-        string problem = isDeposit ? deposit(bank.accounts, bank.transactions, index, amount, made)
-                                   : withdraw(bank.accounts, bank.transactions, index, amount, made);
+        string problem = isDeposit ? checkDeposit(bank.accounts, index, amount)
+                                   : checkWithdraw(bank.accounts, index, amount);
         if (problem == "") {
-            finishTransaction(bank, index, made, isDeposit ? "DEPOSIT" : "WITHDRAW");
-            return;
+            break;
         }
         showError(problem);                  // over the limit or not enough money: ask again
     }
+
+    if (!isDeposit && !confirmWithPin(bank, index)) {
+        return;
+    }
+
+    Transaction made;
+    string problem = isDeposit ? deposit(bank.accounts, bank.transactions, index, amount, made)
+                               : withdraw(bank.accounts, bank.transactions, index, amount, made);
+    if (problem != "") {
+        showError(problem);
+        return;
+    }
+    finishTransaction(bank, index, made, isDeposit ? "DEPOSIT" : "WITHDRAW");
 }
 
 static void transferFlow(BankData& bank, int index) {
     printTitle("Transfer money");
+    if (!moneyOutAllowed(bank, index)) {
+        return;
+    }
     if (bank.accounts[index].balance == 0) {
         showError("Your balance is Rs 0.00. Deposit money before sending any.");
         offerDeposit(bank, index);
         return;
     }
     showInfo("Balance: " + formatMoney(bank.accounts[index].balance));
+    showInfo("Limit per transfer: " + formatMoney(limitsFor(bank.accounts[index].accountType).maxTransfer));
 
     // Step 1: who gets the money?
     int toNumber = 0;
@@ -273,12 +403,12 @@ static void transferFlow(BankData& bank, int index) {
         showError(problem);
     }
 
-    // Step 3: last check before money leaves the account.
+    // Step 3: last checks before money leaves the account.
     if (!askYesNo("Send " + formatMoney(amount) + " to " + maskAccount(toNumber) + "?")) {
         showInfo("Cancelled. Nothing was sent.");
         return;
     }
-    if (!confirmWithPassword(bank, index)) {
+    if (!confirmWithPin(bank, index)) {
         return;
     }
 
@@ -291,11 +421,19 @@ static void transferFlow(BankData& bank, int index) {
     finishTransaction(bank, index, made, "TRANSFER");
 }
 
-static void balanceScreen(const BankData& bank, int index) {
+static void accountScreen(const BankData& bank, int index) {
     const Account& me = bank.accounts[index];
-    printTitle("Your balance");
+    Limits limits = limitsFor(me.accountType);
+    printTitle("Your account");
+    showInfo("Name           : " + me.fullName);
+    showInfo("Account number : " + to_string(me.accountNumber));
+    showInfo("IBAN           : " + formatIban(makeIban(me.accountNumber)));
+    showInfo("Account type   : " + accountTypeLabel(me.accountType));
+    showInfo("Identity check : " + string(me.verified ? "verified" : "pending (visit a branch officer)"));
+    showInfo("Mobile         : " + maskDigits(me.mobile, 4));
     showInfo("Balance        : " + formatMoney(me.balance));
-    showInfo("Account number : " + to_string(me.accountNumber) + " (share it to receive money)");
+    showInfo("Limits         : " + limitsText(me.accountType) + ", deposit up to " +
+             formatMoney(limits.maxDeposit));
 }
 
 static void statementScreen(const BankData& bank, int index) {
@@ -341,44 +479,135 @@ static void changePasswordFlow(BankData& bank, int index) {
     showInfo("Password changed. Use the new one next time you log in.");
 }
 
+static void changePinFlow(BankData& bank, int index) {
+    printTitle("Change transaction PIN");
+    Account& me = bank.accounts[index];
+    string oldPin = "";
+    if (me.pinHash != "") {
+        oldPin = readPassword("Current PIN: ");
+        string event = "";
+        string problem = checkPin(me, oldPin, event);   // wrong tries count here too
+        saveOrWarn(bank);
+        if (problem != "") {
+            logActivity(event, me.username);
+            showError(problem);
+            return;
+        }
+    }
+    showInfo("Now choose your new PIN.");
+    while (true) {
+        string newPin = askNewPin();
+        if (newPin == oldPin) {
+            showError("The new PIN must be different from the current one.");
+            continue;
+        }
+        setPin(me, newPin);
+        break;
+    }
+    saveOrWarn(bank);
+    logActivity("PIN_CHANGED", me.username);
+    showInfo("PIN changed.");
+}
+
 static void customerMenu(BankData& bank, int index) {
     while (true) {
         const Account& me = bank.accounts[index];
+        if (me.locked) {
+            showInfo("You have been logged out because the account is locked.");
+            return;
+        }
+        string status = me.verified ? "" : "  |  identity check pending";
         string title = "Welcome, " + me.fullName + "  |  " + maskAccount(me.accountNumber) +
-                       "  |  " + formatMoney(me.balance);
-        int choice = showMenu(title, {"Check balance", "Deposit", "Withdraw", "Transfer money",
-                                      "Mini statement", "Change password", "Log out"});
-        if (choice == 7) {
+                       "  |  " + formatMoney(me.balance) + status;
+        int choice = showMenu(title, {"Account details", "Deposit", "Withdraw", "Transfer money",
+                                      "Mini statement", "Change password", "Change transaction PIN",
+                                      "Log out"});
+        if (choice == 8) {
             logActivity("LOGOUT", me.username);
             showInfo("Logged out. See you soon.");
             return;
         }
 
-        if (choice == 1) balanceScreen(bank, index);
+        if (choice == 1) accountScreen(bank, index);
         else if (choice == 2) cashFlow(bank, index, true);
         else if (choice == 3) cashFlow(bank, index, false);
         else if (choice == 4) transferFlow(bank, index);
         else if (choice == 5) statementScreen(bank, index);
         else if (choice == 6) changePasswordFlow(bank, index);
+        else if (choice == 7) changePinFlow(bank, index);
         pressEnterToContinue();
     }
 }
 
 // =====================================================================
-// Admin screens
+// Admin (bank officer) screens
 // =====================================================================
+
+static string statusOf(const Account& a) {
+    if (a.role == "admin") return "staff";
+    if (a.locked) return "LOCKED";
+    if (!a.verified) return "pending";
+    return "verified";
+}
 
 static void allAccountsScreen(const BankData& bank) {
     printTitle("All accounts");
-    cout << left << setw(10) << "Number" << setw(16) << "Username" << setw(22) << "Name"
-         << setw(10) << "Role" << right << setw(20) << "Balance" << "  Status\n";
+    cout << left << setw(9) << "Number" << setw(13) << "Username" << setw(18) << "Name"
+         << setw(16) << "Type" << right << setw(17) << "Balance" << "  Status\n";
     for (size_t i = 0; i < bank.accounts.size(); i++) {
         const Account& a = bank.accounts[i];
-        cout << left << setw(10) << a.accountNumber << setw(16) << a.username
-             << setw(22) << a.fullName << setw(10) << a.role
-             << right << setw(20) << formatMoney(a.balance)
-             << "  " << (a.locked ? "LOCKED" : "active") << "\n";
+        cout << left << setw(9) << a.accountNumber << setw(13) << a.username
+             << setw(18) << a.fullName << setw(16) << accountTypeLabel(a.accountType)
+             << right << setw(17) << formatMoney(a.balance) << "  " << statusOf(a) << "\n";
     }
+}
+
+static void verifyCustomerFlow(BankData& bank, int adminIndex) {
+    printTitle("Verify a new customer (identity check)");
+    bool anyPending = false;
+    for (size_t i = 0; i < bank.accounts.size(); i++) {
+        const Account& a = bank.accounts[i];
+        if (a.role == "customer" && !a.verified) {
+            showInfo(to_string(a.accountNumber) + "  " + a.fullName + "  CNIC " +
+                     maskDigits(a.cnic, 4) + "  opened " + a.createdAt);
+            anyPending = true;
+        }
+    }
+    if (!anyPending) {
+        showInfo("No customers are waiting for an identity check.");
+        return;
+    }
+
+    int number = 0;
+    int index = -1;
+    while (true) {
+        if (!askNumber("Account number to verify (0 to cancel): ", number)) {
+            return;
+        }
+        index = findAccountByNumber(bank.accounts, number);
+        if (index != -1 && bank.accounts[index].role == "customer" && !bank.accounts[index].verified) {
+            break;
+        }
+        showError("That account is not waiting for an identity check.");
+    }
+
+    const Account& a = bank.accounts[index];
+    printTitle("Customer details");
+    showInfo("Name          : " + a.fullName);
+    showInfo("CNIC          : " + a.cnic);
+    showInfo("Date of birth : " + a.dateOfBirth);
+    showInfo("Mobile        : " + a.mobile);
+    showInfo("Account type  : " + accountTypeLabel(a.accountType));
+    showInfo("\nIn a real branch the officer now checks the original CNIC and NADRA biometrics.");
+    if (!askYesNo("Do the CNIC and the person match these details?")) {
+        showInfo("Not verified. The account stays pending.");
+        logActivity("VERIFY_REFUSED account=" + to_string(number), bank.accounts[adminIndex].username);
+        return;
+    }
+    verifyCustomer(bank.accounts, number);
+    saveOrWarn(bank);
+    logActivity("VERIFIED account=" + to_string(number), bank.accounts[adminIndex].username);
+    showInfo("Account " + to_string(number) + " is verified. Withdrawals and transfers are now open.");
 }
 
 static void unlockFlow(BankData& bank, int adminIndex) {
@@ -421,19 +650,20 @@ static void activityScreen() {
 
 static void adminMenu(BankData& bank, int index) {
     while (true) {
-        int choice = showMenu("Admin: " + bank.accounts[index].fullName,
-                              {"View all accounts", "Unlock an account", "Total money in the bank",
-                               "Recent activity log", "Log out"});
-        if (choice == 5) {
+        int choice = showMenu("Bank officer: " + bank.accounts[index].fullName,
+                              {"View all accounts", "Verify a new customer", "Unlock an account",
+                               "Total money in the bank", "Recent activity log", "Log out"});
+        if (choice == 6) {
             logActivity("LOGOUT", bank.accounts[index].username);
             showInfo("Logged out.");
             return;
         }
 
         if (choice == 1) allAccountsScreen(bank);
-        else if (choice == 2) unlockFlow(bank, index);
-        else if (choice == 3) showInfo("\nTotal of all balances: " + formatMoney(bankTotal(bank.accounts)));
-        else if (choice == 4) activityScreen();
+        else if (choice == 2) verifyCustomerFlow(bank, index);
+        else if (choice == 3) unlockFlow(bank, index);
+        else if (choice == 4) showInfo("\nTotal of all balances: " + formatMoney(bankTotal(bank.accounts)));
+        else if (choice == 5) activityScreen();
         pressEnterToContinue();
     }
 }
@@ -463,24 +693,25 @@ void firstRunSetup(BankData& bank) {
     if (adminExists(bank.accounts)) {
         return;
     }
-    printTitle("Welcome! First, set up the bank admin");
-    showInfo("The admin can see all accounts and unlock locked ones.\n");
+    printTitle("Welcome! First, set up the bank officer (admin)");
+    showInfo("The officer verifies new customers, sees all accounts and unlocks locked ones.\n");
     while (true) {
-        string fullName = askFullName("Admin full name: ");
-        string username = askFreeUsername(bank, "Admin username: ");
-        if (fullName == "" || username == "") {
-            showError("The bank needs an admin before it can open.");
+        AccountForm form;
+        form.fullName = askFullName("Officer full name: ");
+        form.username = askFreeUsername(bank, "Officer username: ");
+        if (form.fullName == "" || form.username == "") {
+            showError("The bank needs an officer before it can open.");
             continue;
         }
-        string password = askNewPassword(username);
+        form.password = askNewPassword(form.username);
         int index = -1;
-        string problem = createAccount(bank.accounts, username, fullName, password, "admin", index);
+        string problem = createAccount(bank.accounts, form, "admin", index);
         if (problem != "") {
             showError(problem);
             continue;
         }
         saveOrWarn(bank);
-        logActivity("ADMIN_CREATED", username);
+        logActivity("ADMIN_CREATED", form.username);
         showInfo("Admin account created.");
         return;
     }

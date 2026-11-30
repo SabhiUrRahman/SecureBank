@@ -4,6 +4,7 @@
 #include <string>
 
 const int MAX_FAILED_LOGINS = 3;   // wrong passwords before an account locks
+const int MAX_FAILED_PINS = 3;     // wrong transaction PINs before an account locks
 const int HASH_ROUNDS = 100000;    // more rounds = slower password guessing
 
 std::string makeSalt();
@@ -13,5 +14,6 @@ bool passwordMatches(const std::string& password, const std::string& salt, const
 // Each returns "" when the value is fine, or a message explaining the problem.
 std::string checkUsernameRules(const std::string& username);
 std::string checkPasswordRules(const std::string& password, const std::string& username);
+std::string checkPinRules(const std::string& pin);
 
 #endif

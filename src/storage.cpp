@@ -53,10 +53,17 @@ int loadAccounts(vector<Account>& accounts) {
         if (line.empty()) {
             continue;
         }
+        // 18 fields since phase 2. Files from phase 1 have 10 fields; they still load,
+        // with the new customer details left empty.
         vector<string> f = splitLine(line, '|');
-        long long number = 0, failed = 0, locked = 0, balance = 0;
-        if (f.size() != 10 || !toNumber(f[0], number) || !toNumber(f[6], failed) ||
+        bool oldFormat = (f.size() == 10);
+        long long number = 0, failed = 0, locked = 0, balance = 0, failedPins = 0, verified = 1;
+        if ((f.size() != 10 && f.size() != 18) || !toNumber(f[0], number) || !toNumber(f[6], failed) ||
             !toNumber(f[7], locked) || !toNumber(f[8], balance)) {
+            damaged++;
+            continue;
+        }
+        if (!oldFormat && (!toNumber(f[16], failedPins) || !toNumber(f[17], verified))) {
             damaged++;
             continue;
         }
@@ -71,6 +78,14 @@ int loadAccounts(vector<Account>& accounts) {
         a.locked = (locked == 1);
         a.balance = balance;
         a.createdAt = f[9];
+        a.cnic = oldFormat ? "" : f[10];
+        a.dateOfBirth = oldFormat ? "" : f[11];
+        a.mobile = oldFormat ? "" : f[12];
+        a.accountType = oldFormat ? (a.role == "customer" ? "current" : "") : f[13];
+        a.pinSalt = oldFormat ? "" : f[14];
+        a.pinHash = oldFormat ? "" : f[15];    // empty: the customer sets a PIN on first use
+        a.failedPins = (int)failedPins;
+        a.verified = (verified == 1);
         accounts.push_back(a);
     }
     return damaged;
@@ -120,7 +135,10 @@ bool saveAccounts(const vector<Account>& accounts) {
         file << a.accountNumber << '|' << a.username << '|' << a.fullName << '|'
              << a.salt << '|' << a.passwordHash << '|' << a.role << '|'
              << a.failedLogins << '|' << (a.locked ? 1 : 0) << '|'
-             << a.balance << '|' << a.createdAt << '\n';
+             << a.balance << '|' << a.createdAt << '|'
+             << a.cnic << '|' << a.dateOfBirth << '|' << a.mobile << '|'
+             << a.accountType << '|' << a.pinSalt << '|' << a.pinHash << '|'
+             << a.failedPins << '|' << (a.verified ? 1 : 0) << '\n';
     }
     return file.good();
 }

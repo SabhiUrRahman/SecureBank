@@ -148,6 +148,23 @@ string askNewPassword(const string& username) {
     }
 }
 
+string askNewPin() {
+    while (true) {
+        string pin = readPassword("Transaction PIN (4 digits): ");
+        string problem = checkPinRules(pin);
+        if (problem != "") {
+            showError(problem);
+            continue;
+        }
+        string again = readPassword("Type the PIN again: ");
+        if (again != pin) {
+            showError("The two PINs are not the same. Try again.");
+            continue;
+        }
+        return pin;
+    }
+}
+
 // ---------- showing things ----------
 
 void printLine() {

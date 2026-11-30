@@ -3,6 +3,25 @@
 
 using namespace std;
 
+// ---------- limits ----------
+
+// An Asaan account is the simple everyday account, so it gets lower limits.
+Limits limitsFor(const string& accountType) {
+    Limits limits;
+    if (accountType == "asaan") {
+        limits.maxDeposit = 10000000LL;        // Rs 100,000
+        limits.maxWithdraw = 2500000LL;        // Rs 25,000
+        limits.maxTransfer = 5000000LL;        // Rs 50,000
+        limits.maxBalance = 100000000LL;       // Rs 1,000,000
+    } else {
+        limits.maxDeposit = 50000000LL;        // Rs 500,000
+        limits.maxWithdraw = 5000000LL;        // Rs 50,000
+        limits.maxTransfer = 10000000LL;       // Rs 100,000
+        limits.maxBalance = 100000000000LL;    // Rs 1,000,000,000
+    }
+    return limits;
+}
+
 // ---------- finding things ----------
 
 int findAccountByNumber(const vector<Account>& accounts, int accountNumber) {
@@ -20,6 +39,15 @@ int findAccountByUsername(const vector<Account>& accounts, const string& usernam
     string wanted = toLowerCase(username);
     for (size_t i = 0; i < accounts.size(); i++) {
         if (toLowerCase(accounts[i].username) == wanted) {
+            return (int)i;
+        }
+    }
+    return -1;
+}
+
+int findAccountByCnic(const vector<Account>& accounts, const string& cnic) {
+    for (size_t i = 0; i < accounts.size(); i++) {
+        if (accounts[i].cnic != "" && accounts[i].cnic == cnic) {
             return (int)i;
         }
     }
@@ -99,18 +127,34 @@ static string checkEnoughBalance(const Account& account, Paisa amount) {
     return "";
 }
 
+// Money can come in at once, but it can only go out after the identity check,
+// like an Asaan account before its NADRA verification.
+static string checkMoneyOutAllowed(const Account& account) {
+    if (!account.verified) {
+        return "Withdrawals and transfers open after a bank officer verifies your CNIC.";
+    }
+    return "";
+}
+
 string checkDeposit(const vector<Account>& accounts, int accountIndex, Paisa amount) {
     string problem = checkAccountCanUseMoney(accounts, accountIndex);
-    if (problem == "") problem = checkAmount(amount, MAX_DEPOSIT, "deposit");
-    if (problem == "" && accounts[accountIndex].balance + amount > MAX_BALANCE) {
-        problem = "This deposit would go over the account limit.";
+    if (problem != "") return problem;
+    Limits limits = limitsFor(accounts[accountIndex].accountType);
+    problem = checkAmount(amount, limits.maxDeposit, "deposit");
+    if (problem == "" && accounts[accountIndex].balance + amount > limits.maxBalance) {
+        problem = "This deposit would take the balance over the account limit of " +
+                  formatMoney(limits.maxBalance) + ".";
     }
     return problem;
 }
 
 string checkWithdraw(const vector<Account>& accounts, int accountIndex, Paisa amount) {
     string problem = checkAccountCanUseMoney(accounts, accountIndex);
-    if (problem == "") problem = checkAmount(amount, MAX_WITHDRAW, "withdrawal");
+    if (problem != "") return problem;
+    problem = checkMoneyOutAllowed(accounts[accountIndex]);
+    if (problem == "") {
+        problem = checkAmount(amount, limitsFor(accounts[accountIndex].accountType).maxWithdraw, "withdrawal");
+    }
     if (problem == "") problem = checkEnoughBalance(accounts[accountIndex], amount);
     return problem;
 }
@@ -131,12 +175,16 @@ string checkReceiver(const vector<Account>& accounts, int fromIndex, int toAccou
 
 string checkTransfer(const vector<Account>& accounts, int fromIndex, int toAccountNumber, Paisa amount) {
     string problem = checkAccountCanUseMoney(accounts, fromIndex);
+    if (problem != "") return problem;
+    problem = checkMoneyOutAllowed(accounts[fromIndex]);
     if (problem == "") problem = checkReceiver(accounts, fromIndex, toAccountNumber);
-    if (problem == "") problem = checkAmount(amount, MAX_TRANSFER, "transfer");
+    if (problem == "") {
+        problem = checkAmount(amount, limitsFor(accounts[fromIndex].accountType).maxTransfer, "transfer");
+    }
     if (problem == "") problem = checkEnoughBalance(accounts[fromIndex], amount);
     if (problem == "") {
         int toIndex = findAccountByNumber(accounts, toAccountNumber);
-        if (accounts[toIndex].balance + amount > MAX_BALANCE) {
+        if (accounts[toIndex].balance + amount > limitsFor(accounts[toIndex].accountType).maxBalance) {
             problem = "The receiver account cannot accept this amount.";
         }
     }

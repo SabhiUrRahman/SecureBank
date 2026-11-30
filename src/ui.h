@@ -18,6 +18,7 @@ bool askYesNo(const std::string& question);
 bool askAmount(const std::string& prompt, Paisa& amount);
 bool askNumber(const std::string& prompt, int& number);
 std::string askNewPassword(const std::string& username);    // asks twice and checks the rules
+std::string askNewPin();                                    // 4-digit transaction PIN, asked twice
 
 // Showing things
 void printLine();

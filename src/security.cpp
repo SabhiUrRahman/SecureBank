@@ -94,3 +94,25 @@ string checkPasswordRules(const string& password, const string& username) {
     }
     return "";
 }
+
+// A 4-digit PIN has only 10,000 possible values, so hashing alone cannot
+// protect it. What protects it is the lock after 3 wrong tries (auth.cpp),
+// plus refusing the PINs people guess first.
+string checkPinRules(const string& pin) {
+    if (pin.size() != 4 || !isDigitsOnly(pin)) {
+        return "The PIN must be exactly 4 digits.";
+    }
+    if (pin[0] == pin[1] && pin[1] == pin[2] && pin[2] == pin[3]) {
+        return "Do not use the same digit four times (like 1111).";
+    }
+    bool goingUp = true;
+    bool goingDown = true;
+    for (int i = 1; i < 4; i++) {
+        if (pin[i] != pin[i - 1] + 1) goingUp = false;
+        if (pin[i] != pin[i - 1] - 1) goingDown = false;
+    }
+    if (goingUp || goingDown) {
+        return "Do not use digits in a row (like 1234 or 4321).";
+    }
+    return "";
+}

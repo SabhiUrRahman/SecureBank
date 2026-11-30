@@ -9,6 +9,7 @@
 
 #include "../src/types.h"
 #include "../src/utils.h"
+#include "../src/kyc.h"
 #include "../src/security.h"
 #include "../src/bank.h"
 #include "../src/auth.h"
@@ -28,6 +29,50 @@ void check(bool condition, const string& name) {
         cout << "FAIL  " << name << "\n";
     }
 }
+
+// ---------- helpers that open accounts for the tests ----------
+
+int nextCnic = 1;
+
+// A complete, valid customer form with made-up details.
+AccountForm customerForm(const string& username, const string& name, const string& password) {
+    AccountForm form;
+    form.fullName = name;
+    form.cnic = "00000-" + padNumber(nextCnic, 7) + "-1";
+    form.dateOfBirth = "15-08-2001";
+    form.mobile = "0300-" + padNumber(nextCnic, 7);
+    form.accountType = "current";
+    form.username = username;
+    form.password = password;
+    form.pin = "2580";
+    nextCnic++;
+    return form;
+}
+
+// Opens a customer account and marks it verified, as a bank officer would.
+int addCustomer(vector<Account>& accounts, const string& username, const string& name,
+                const string& password, const string& type = "current") {
+    AccountForm form = customerForm(username, name, password);
+    form.accountType = type;
+    int index = -1;
+    createAccount(accounts, form, "customer", index);
+    if (index != -1) {
+        verifyCustomer(accounts, accounts[index].accountNumber);
+    }
+    return index;
+}
+
+int addAdmin(vector<Account>& accounts, const string& username, const string& name, const string& password) {
+    AccountForm form;
+    form.fullName = name;
+    form.username = username;
+    form.password = password;
+    int index = -1;
+    createAccount(accounts, form, "admin", index);
+    return index;
+}
+
+// ---------- tests ----------
 
 void testMoney() {
     Paisa amount = 0;
@@ -50,6 +95,9 @@ void testMasking() {
     check(maskAccount(100002) == "**0002", "maskAccount hides all but 4 digits");
     check(maskName("Ali Khan") == "A** K***", "maskName keeps first letters");
     check(toUpperCase("SecureBank 1") == "SECUREBANK 1", "toUpperCase");
+    check(maskDigits("00000-1234567-1", 4) == "*****-****567-1", "CNIC masked except the last 4 digits");
+    check(maskDigits("0300-1234567", 4) == "****-***4567", "mobile masked except the last 4 digits");
+    check(keepDigits("0300-123 4567") == "03001234567", "keepDigits");
 }
 
 void testPasswords() {
@@ -71,17 +119,93 @@ void testPasswords() {
     check(checkUsernameRules("ali_k") == "", "good username accepted");
 }
 
-void testSignupAndLogin() {
+void testIdentityChecks() {
+    string clean;
+    check(checkCnic("00000-1234567-1", clean) == "" && clean == "00000-1234567-1", "CNIC with dashes");
+    check(checkCnic("0000012345671", clean) == "" && clean == "00000-1234567-1", "CNIC without dashes is tidied");
+    check(checkCnic("00000-123456-1", clean) != "", "CNIC with 12 digits rejected");
+    check(checkCnic("00000-1234567-X", clean) != "", "CNIC with a letter rejected");
+    check(checkCnic("0000-01234567-1", clean) != "", "CNIC with dashes in the wrong place rejected");
+    check(checkCnic("35202-1234567-1", clean).find("practice CNIC") != string::npos,
+          "real-looking CNIC refused: only practice numbers starting 00000");
+
+    check(checkMobile("03001234567", clean) == "" && clean == "0300-1234567", "mobile without dash is tidied");
+    check(checkMobile("+92 300 1234567", clean) == "" && clean == "0300-1234567", "mobile with +92");
+    check(checkMobile("0300-123456", clean) != "", "mobile with 10 digits rejected");
+    check(checkMobile("04001234567", clean) != "", "mobile not starting with 03 rejected");
+
+    check(isLeapYear(2024) && !isLeapYear(2025) && !isLeapYear(1900) && isLeapYear(2000), "leap years");
+    int d = 0, m = 0, y = 0;
+    check(parseDate("29-02-2024", d, m, y), "29 February in a leap year exists");
+    check(!parseDate("29-02-2025", d, m, y), "29 February 2025 does not exist");
+    check(!parseDate("31-04-2001", d, m, y), "31 April does not exist");
+    check(ageOn(15, 8, 2001, 14, 8, 2019) == 17 && ageOn(15, 8, 2001, 15, 8, 2019) == 18,
+          "age goes up on the birthday itself");
+    check(checkDateOfBirthOn("16-08-2001", clean, 15, 8, 2019).find("18 or older") != string::npos,
+          "one day short of 18 is refused");
+    check(checkDateOfBirthOn("15-08-2001", clean, 15, 8, 2019) == "" && clean == "15-08-2001",
+          "exactly 18 is accepted");
+    check(checkDateOfBirthOn("01/03/1999", clean, 30, 11, 2026) == "" && clean == "01-03-1999",
+          "date with slashes is tidied");
+    check(checkDateOfBirthOn("01-01-2030", clean, 30, 11, 2026) != "", "date in the future refused");
+
+    check(isValidIban("GB82 WEST 1234 5698 7654 32"), "the standard example IBAN is valid");
+    check(!isValidIban("GB82 WEST 1234 5698 7654 33"), "one wrong digit breaks the IBAN check");
+    string iban = makeIban(100002);
+    check(iban.size() == 24 && iban.substr(0, 2) == "PK" && iban.substr(4, 4) == "DEMO",
+          "our IBAN: PK + 2 check digits + DEMO + 16 digits");
+    check(isValidIban(iban) && isValidIban(makeIban(123456)), "our IBANs pass the check");
+    check(formatIban("PK36DEMO0000000000100002") == "PK36 DEMO 0000 0000 0010 0002", "IBAN shown in groups of 4");
+}
+
+void testPinRules() {
+    check(checkPinRules("2580") == "", "good PIN accepted");
+    check(checkPinRules("258") != "" && checkPinRules("25801") != "" && checkPinRules("25a0") != "",
+          "PIN must be exactly 4 digits");
+    check(checkPinRules("1111") != "", "PIN with one digit four times rejected");
+    check(checkPinRules("1234") != "" && checkPinRules("4321") != "", "PIN with digits in a row rejected");
+}
+
+void testOpeningAccounts() {
     vector<Account> accounts;
     int index = -1;
-    check(createAccount(accounts, "ali_k", "Ali Khan", "garden42x", "customer", index) == "",
-          "signup works");
-    check(accounts[0].passwordHash != "garden42x", "password is not stored as plain text");
-    check(createAccount(accounts, "ALI_K", "Someone Else", "river77yy", "customer", index) != "",
+    AccountForm form = customerForm("ali_k", "Ali Khan", "garden42x");
+    check(createAccount(accounts, form, "customer", index) == "", "opening an account works");
+    check(!accounts[0].verified, "a new customer starts with the identity check pending");
+    check(accounts[0].passwordHash != "garden42x" && accounts[0].pinHash != "2580",
+          "password and PIN are not stored as plain text");
+
+    AccountForm same = customerForm("ali_k2", "Ali Khan", "garden42x");
+    same.cnic = form.cnic;
+    check(createAccount(accounts, same, "customer", index).find("CNIC already exists") != string::npos,
+          "one account per CNIC");
+
+    AccountForm young = customerForm("young_1", "Young Person", "garden42x");
+    young.dateOfBirth = "01-01-2015";
+    check(createAccount(accounts, young, "customer", index) != "", "under 18 cannot open an account");
+
+    AccountForm badType = customerForm("type_1", "Type Person", "garden42x");
+    badType.accountType = "gold";
+    check(createAccount(accounts, badType, "customer", index) != "", "unknown account type rejected");
+
+    AccountForm badPin = customerForm("pin_1", "Pin Person", "garden42x");
+    badPin.pin = "1234";
+    check(createAccount(accounts, badPin, "customer", index) != "", "weak PIN rejected at opening");
+
+    check(createAccount(accounts, customerForm("ALI_K", "Someone Else", "river77yy"), "customer", index) != "",
           "same username with capitals is rejected");
-    check(createAccount(accounts, "sara_m", "Sara|Malik", "river77yy", "customer", index) != "",
+    check(createAccount(accounts, customerForm("sara_m", "Sara|Malik", "river77yy"), "customer", index) != "",
           "name with | is rejected");
 
+    check(verifyCustomer(accounts, accounts[0].accountNumber) == "" && accounts[0].verified,
+          "an officer can verify a customer");
+    check(verifyCustomer(accounts, accounts[0].accountNumber) != "", "verifying twice is refused");
+}
+
+void testLogin() {
+    vector<Account> accounts;
+    addCustomer(accounts, "ali_k", "Ali Khan", "garden42x");
+    int index = -1;
     string event;
     check(login(accounts, "ali_k", "garden42x", index, event) == "" && index == 0,
           "login with the right password");
@@ -96,7 +220,7 @@ void testSignupAndLogin() {
     check(login(accounts, "ali_k", "garden42x", index, event) != "" && index == -1,
           "locked account cannot log in even with the right password");
 
-    check(unlockAccount(accounts, accounts[0].accountNumber) == "", "admin can unlock");
+    check(unlockAccount(accounts, accounts[0].accountNumber) == "", "officer can unlock");
     check(login(accounts, "ali_k", "garden42x", index, event) == "", "login works after unlock");
 
     check(changePassword(accounts[0], "wrong1234", "newpass99") != "", "change password needs the old one");
@@ -104,19 +228,38 @@ void testSignupAndLogin() {
     check(login(accounts, "ali_k", "newpass99", index, event) == "", "login with the new password");
 }
 
+void testPins() {
+    vector<Account> accounts;
+    int ali = addCustomer(accounts, "ali_k", "Ali Khan", "garden42x");
+    string event;
+    check(checkPin(accounts[ali], "2580", event) == "" && event == "PIN_OK", "right PIN accepted");
+    check(checkPin(accounts[ali], "9999", event).find("2 tries left") != string::npos, "wrong PIN: 2 tries left");
+    check(checkPin(accounts[ali], "2580", event) == "" && accounts[ali].failedPins == 0,
+          "a right PIN resets the count");
+    checkPin(accounts[ali], "9999", event);
+    checkPin(accounts[ali], "9999", event);
+    checkPin(accounts[ali], "9999", event);
+    check(accounts[ali].locked && event == "PIN_LOCKED", "3 wrong PINs lock the account");
+    check(checkPin(accounts[ali], "2580", event) != "", "a locked account refuses even the right PIN");
+    unlockAccount(accounts, accounts[ali].accountNumber);
+    check(setPin(accounts[ali], "1234") != "", "setPin refuses a weak PIN");
+    check(setPin(accounts[ali], "7391") == "" && checkPin(accounts[ali], "7391", event) == "",
+          "setPin changes the PIN");
+}
+
 void testMoneyMoves() {
     vector<Account> accounts;
     vector<Transaction> transactions;
-    int ali = -1, sara = -1, admin = -1;
-    createAccount(accounts, "ali_k", "Ali Khan", "garden42x", "customer", ali);
-    createAccount(accounts, "sara_m", "Sara Malik", "river77yy", "customer", sara);
-    createAccount(accounts, "boss", "Bank Admin", "admin2024x", "admin", admin);
+    int ali = addCustomer(accounts, "ali_k", "Ali Khan", "garden42x");
+    int sara = addCustomer(accounts, "sara_m", "Sara Malik", "river77yy");
+    int admin = addAdmin(accounts, "boss", "Bank Admin", "admin2024x");
+    Limits current = limitsFor("current");
     Transaction made;
 
     check(deposit(accounts, transactions, ali, 500000, made) == "" && accounts[ali].balance == 500000,
           "deposit Rs 5,000");
     check(deposit(accounts, transactions, ali, 0, made) != "", "deposit of zero rejected");
-    check(deposit(accounts, transactions, ali, MAX_DEPOSIT + 1, made) != "", "deposit over limit rejected");
+    check(deposit(accounts, transactions, ali, current.maxDeposit + 1, made) != "", "deposit over limit rejected");
     check(deposit(accounts, transactions, admin, 100, made) != "", "admin account cannot hold money");
 
     check(withdraw(accounts, transactions, ali, 600000, made) != "" && accounts[ali].balance == 500000,
@@ -141,16 +284,43 @@ void testMoneyMoves() {
     check(transfer(accounts, transactions, ali, saraNumber, 100, made) != "", "cannot send to a locked account");
 }
 
+void testPendingAndLimits() {
+    vector<Account> accounts;
+    vector<Transaction> transactions;
+    int index = -1;
+    createAccount(accounts, customerForm("new_one", "New Customer", "garden42x"), "customer", index);
+    int other = addCustomer(accounts, "sara_m", "Sara Malik", "river77yy");
+    Transaction made;
+
+    check(deposit(accounts, transactions, index, 100000, made) == "", "a pending account can deposit");
+    check(checkWithdraw(accounts, index, 1000).find("verifies your CNIC") != string::npos,
+          "a pending account cannot withdraw");
+    check(checkTransfer(accounts, index, accounts[other].accountNumber, 1000).find("verifies your CNIC") != string::npos,
+          "a pending account cannot send money");
+    check(checkReceiver(accounts, other, accounts[index].accountNumber) == "",
+          "a pending account can still receive money");
+
+    int asaan = addCustomer(accounts, "asaan_1", "Asaan Person", "garden42x", "asaan");
+    Limits a = limitsFor("asaan");
+    Limits c = limitsFor("current");
+    check(a.maxWithdraw < c.maxWithdraw && a.maxTransfer < c.maxTransfer, "Asaan limits are lower");
+    deposit(accounts, transactions, asaan, 5000000, made);                 // Rs 50,000
+    check(checkWithdraw(accounts, asaan, a.maxWithdraw + 1).find("can be at most Rs 25,000.00") != string::npos,
+          "Asaan withdrawal limit is Rs 25,000");
+    accounts[asaan].balance = a.maxBalance - 100;                         // Re 1 below the cap
+    check(checkDeposit(accounts, asaan, 1000).find("over the account limit") != string::npos,
+          "Asaan balance cannot go over its limit");
+}
+
 // The check functions are what the screens use to warn early. They must
 // give the same answer as the real action, and never change anything.
 void testChecks() {
     vector<Account> accounts;
     vector<Transaction> transactions;
-    int admin = -1, ali = -1, sara = -1;
-    createAccount(accounts, "boss", "Bank Admin", "admin2024x", "admin", admin);
+    int admin = addAdmin(accounts, "boss", "Bank Admin", "admin2024x");
     check(!hasCustomers(accounts), "a bank with only an admin has no customers");
-    createAccount(accounts, "ali_k", "Ali Khan", "garden42x", "customer", ali);
-    createAccount(accounts, "sara_m", "Sara Malik", "river77yy", "customer", sara);
+    int ali = addCustomer(accounts, "ali_k", "Ali Khan", "garden42x");
+    int sara = addCustomer(accounts, "sara_m", "Sara Malik", "river77yy");
     check(hasCustomers(accounts), "hasCustomers after a customer opens an account");
 
     Transaction made;
@@ -161,7 +331,7 @@ void testChecks() {
     check(checkWithdraw(accounts, ali, 100000) == "", "checkWithdraw allows Rs 1,000");
     check(checkWithdraw(accounts, ali, 400000).find("Not enough balance") == 0,
           "checkWithdraw explains a low balance");
-    check(checkWithdraw(accounts, ali, MAX_WITHDRAW + 1).find("can be at most") != string::npos,
+    check(checkWithdraw(accounts, ali, limitsFor("current").maxWithdraw + 1).find("can be at most") != string::npos,
           "checkWithdraw explains the limit");
     check(checkDeposit(accounts, admin, 100) != "", "checkDeposit refuses the admin account");
 
@@ -180,8 +350,7 @@ void testChecks() {
 void testReceipts() {
     vector<Account> accounts;
     vector<Transaction> transactions;
-    int ali = -1;
-    createAccount(accounts, "ali_k", "Ali Khan", "garden42x", "customer", ali);
+    int ali = addCustomer(accounts, "ali_k", "Ali Khan", "garden42x");
     Transaction made;
     deposit(accounts, transactions, ali, 250000, made);
 
@@ -210,8 +379,13 @@ int main() {
     testMoney();
     testMasking();
     testPasswords();
-    testSignupAndLogin();
+    testIdentityChecks();
+    testPinRules();
+    testOpeningAccounts();
+    testLogin();
+    testPins();
     testMoneyMoves();
+    testPendingAndLimits();
     testChecks();
     testReceipts();
 

@@ -34,7 +34,7 @@ jobs:
       - name: Run the tests
         run: .\bin\Release\SecureBank.Tests.exe
 
-      - name: Run the full demo (no account yet, opening, money, lockout, receipts, admin)
+      - name: Run the full demo (opening like a bank, identity check, PIN, money, lockout, receipts)
         shell: pwsh
         run: |
           cmd /c "bin\Release\SecureBank.exe < tests\demo\full-demo-input.txt > demo-output.txt"
@@ -46,22 +46,36 @@ jobs:
             "Tip: new here? Choose 1 to open your account first.",
             "Wrong username or password.",
             "I don't have an account yet: open one",
+            "only accepts practice CNIC numbers that start with 00000",
+            "A CNIC has 13 digits",
+            "Please enter a real date as DD-MM-YYYY",
+            "You must be 18 or older to open this account.",
+            "A mobile number has 11 digits",
+            "Do not use digits in a row",
             "Your account is open. Your account number is 100002.",
+            "DEMO 0000 0000 0010 0002",
+            "Identity check : pending",
             "You are now logged in.",
             "Receipt saved: receipts/receipt_000001.txt",
             "DEMO ONLY - NOT A REAL PAYMENT",
+            "Withdrawals and transfers open after a bank officer verifies your CNIC.",
+            "An account with this CNIC already exists.",
+            "Your account is open. Your account number is 100003.",
+            "Account 100002 is verified.",
+            "Account 100003 is verified.",
             "One withdrawal can be at most Rs 50,000.00.",
-            "Receiver account not found.",
-            "Your account number is 100003.",
-            "so there is nothing to withdraw",
+            "Wrong PIN. 2 tries left before the account locks.",
+            "Receipt saved: receipts/receipt_000002.txt",
             "You cannot transfer to your own account.",
             "Not enough balance. You have Rs 3,999.50.",
             "Receiver: S*** M****",
             "Receipt saved: receipts/receipt_000003.txt",
+            "PIN changed.",
             "This account is now locked.",
             "VALID: receipts/receipt_000003.txt matches the bank's records.",
             "Account 100003 is unlocked.",
-            "Total of all balances: Rs 3,999.50"
+            "Total of all balances: Rs 3,999.50",
+            "One withdrawal can be at most Rs 25,000.00."
           )
           foreach ($line in $expected) {
             if (-not $out.Contains($line)) { throw "Missing in demo output: $line" }

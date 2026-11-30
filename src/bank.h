@@ -5,15 +5,13 @@
 #include <vector>
 #include "types.h"
 
-// Limits per transaction, in paisa.
-const Paisa MAX_DEPOSIT = 50000000LL;       // Rs 500,000
-const Paisa MAX_WITHDRAW = 5000000LL;       // Rs 50,000
-const Paisa MAX_TRANSFER = 10000000LL;      // Rs 100,000
-const Paisa MAX_BALANCE = 100000000000LL;   // Rs 1,000,000,000
+// Limits per transaction depend on the account type (our own numbers, not a real bank's).
+Limits limitsFor(const std::string& accountType);
 
 // Finding things. Each returns -1 when nothing is found.
 int findAccountByNumber(const std::vector<Account>& accounts, int accountNumber);
 int findAccountByUsername(const std::vector<Account>& accounts, const std::string& username);
+int findAccountByCnic(const std::vector<Account>& accounts, const std::string& cnic);
 int findTransaction(const std::vector<Transaction>& transactions, int id);
 int nextAccountNumber(const std::vector<Account>& accounts);
 int nextTransactionId(const std::vector<Transaction>& transactions);

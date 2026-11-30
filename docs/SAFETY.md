@@ -19,6 +19,8 @@ SecureBank is a **learning project**: a console program that simulates a bank on
 2. **Never pretend to be a real bank.** No real bank's name, logo, colours, screen design or IBAN bank code. The program says "Simulation for learning. Not a real bank." on the start screen.
 3. **Receipts say they are demos.** Every receipt carries `DEMO ONLY - NOT A REAL PAYMENT` at the top and the bottom. Never show a SecureBank receipt to anyone as proof of payment.
 4. **Made-up data only.** Use invented names, CNIC numbers and mobile numbers in demos and tests. Do not type in your own or anyone else's real CNIC, card number or password from another account. The data files stay on the computer and are ignored by git, so they are never uploaded.
+   - **The program enforces this for CNICs:** it accepts only practice numbers that start with `00000`. Real CNIC numbers never start with 0, so a real person's CNIC cannot be stored even by mistake (PECA section 16).
+   - **IBANs use the bank code `DEMO`**, which no real bank uses, so a SecureBank IBAN can never be mistaken for a real account.
 5. **Not online.** It stays a console program and source code. It is not hosted as a website or app that strangers could use or confuse with a real bank.
 6. **Test only what you own.** Security tests run on this program and our own copies of it, never on a real bank, website or someone else's system.
 7. **Honest labels.** Anything simulated (NADRA check, SMS, OTP delivery, other banks) is labelled as simulated in the code, the screens and the README.

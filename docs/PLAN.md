@@ -54,7 +54,7 @@ Home screen  <---------------------------+
 
 ### Opening an account (customer)
 1. Full name
-2. CNIC number in the format `12345-1234567-1` (format check only; demo numbers)
+2. CNIC number in the format `00000-1234567-1` (format check only; the simulation accepts only practice numbers starting with `00000`, so no real CNIC is ever stored)
 3. Date of birth (must be 18 or older)
 4. Mobile number in the format `03xx-xxxxxxx`
 5. Account type: **Asaan account** (lower limits) or **Current account**
@@ -88,14 +88,14 @@ Home screen  <---------------------------+
 | 2 | Wrong-password lockout | Lock after a few tries | 3 tries, then locked; only staff can unlock (done) |
 | 3 | No username guessing | Same message for every login failure | Same message and same work for both (done) |
 | 4 | Two-step login (OTP) | SMS or app OTP | 6-digit OTP in the in-app SMS inbox, valid 2 minutes, 3 tries (our choice) |
-| 5 | Transaction PIN | MPIN/TPIN before money leaves | 4-digit MPIN, stored hashed, asked before every transfer or withdrawal |
+| 5 | Transaction PIN | MPIN/TPIN before money leaves | 4-digit PIN, stored hashed, asked before every transfer or withdrawal; 3 wrong PINs lock the account (done) |
 | 6 | Session timeout | App logs out when idle | Log out after 5 minutes without input (our choice), checked with `time()` |
 | 7 | Last login shown | "Last login: ..." | Shown on every login, with a "Not you?" block option |
 | 8 | Device binding | Registered devices, cap, alert, 2-hour cooling-off | This computer gets a device ID; a new device needs OTP, sends an alert, and blocks money out for 2 hours |
 | 9 | Beneficiaries | Add payee with OTP | Payees saved per customer; adding one needs OTP and sends an alert |
 | 10 | Limits | Default daily limits, customer can change | Daily limit per account type; lowering is instant, raising waits 2 hours |
 | 11 | Alerts | Free alert for every transaction | Alert in the inbox for every login, transaction and setting change |
-| 12 | Identity check (KYC) | NADRA check; debit blocked until verified | "Pending" status; money out blocked until an officer verifies |
+| 12 | Identity check (KYC) | NADRA check; debit blocked until verified | "Pending" status; money out blocked until an officer verifies (done) |
 | 13 | Customer self-block | Helpline or app block | "Block my account now" from the menu, even before logging in |
 | 14 | Fraud rules | Monitor risky patterns | Hold a transfer for staff review when: new device + new payee + transfer, or transfer above Rs 100,000, or password changed in the last 2 hours (our rules) |
 | 15 | Maker-checker | Two people for sensitive staff actions | Officer starts, manager approves |
@@ -163,8 +163,8 @@ Each phase ends with a build, the tests, the scripted demo on GitHub Actions, an
 | Phase | What gets built | New tests / demo |
 |---|---|---|
 | **1. Human flow** (done) | No account? Open one first; auto-login after opening; ask again on typos; reusable `ui.cpp` and `screens.cpp`; check functions | Login fails, user opens an account, deposits, sends money |
-| **2. Account opening like a bank** | CNIC, date of birth (18+), mobile, account type, MPIN, terms, IBAN with check digits, identity pending + officer verify | Invalid CNIC/age/mobile rejected; money out blocked until verified |
-| **3. Login security** | OTP inbox, session timeout, last login, MPIN before money leaves | Wrong OTP 3 times; expired OTP; idle logout |
+| **2. Account opening like a bank** (done) | CNIC, date of birth (18+), mobile, account type, MPIN, terms, IBAN with check digits, identity pending + officer verify | Invalid CNIC/age/mobile rejected; money out blocked until verified |
+| **3. Login security** | OTP inbox, session timeout, last login (the PIN arrived in phase 2) | Wrong OTP 3 times; expired OTP; idle logout |
 | **4. Payees, limits, alerts** | Beneficiaries with OTP, daily limits (lower now, raise after 2 hours), alert for everything | Daily limit reached; new payee alert |
 | **5. Fraud and staff** | Device ID + 2-hour cooling-off, fraud hold, officer and manager roles (maker-checker), self-block, complaints | Transfer held, then approved by two staff |
 | **6. Stronger proof** | SHA-256 from scratch, hash-chained activity log, statement by date range | Official SHA-256 test vectors; edited log line detected |

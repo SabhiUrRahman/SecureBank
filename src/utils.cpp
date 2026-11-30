@@ -5,7 +5,8 @@
 
 using namespace std;
 
-string currentDateTime() {
+// Today's date and time from the computer's clock.
+static tm nowLocal() {
     time_t now = time(0);
     tm local;
 #ifdef _MSC_VER
@@ -13,9 +14,21 @@ string currentDateTime() {
 #else
     local = *localtime(&now);
 #endif
+    return local;
+}
+
+string currentDateTime() {
+    tm local = nowLocal();
     char buffer[20];
     strftime(buffer, sizeof(buffer), "%Y-%m-%d %H:%M:%S", &local);
     return string(buffer);
+}
+
+void todayDate(int& day, int& month, int& year) {
+    tm local = nowLocal();
+    day = local.tm_mday;
+    month = local.tm_mon + 1;       // tm_mon counts months from 0
+    year = local.tm_year + 1900;    // tm_year counts years from 1900
 }
 
 string toLowerCase(const string& text) {
@@ -144,13 +157,36 @@ string formatMoney(Paisa amount) {
     return sign + "Rs " + withCommas + "." + paisaText;
 }
 
+// "0300-123 4567" -> "03001234567"
+string keepDigits(const string& text) {
+    string digits = "";
+    for (size_t i = 0; i < text.size(); i++) {
+        if (text[i] >= '0' && text[i] <= '9') {
+            digits += text[i];
+        }
+    }
+    return digits;
+}
+
+// Hides every digit except the last 'keep' digits. Dashes stay where they are.
+// ("00000-1234567-1", 4) -> "*****-***4567-1"
+string maskDigits(const string& text, int keep) {
+    int digitsLeft = (int)keepDigits(text).size();
+    string result = text;
+    for (size_t i = 0; i < result.size(); i++) {
+        if (result[i] >= '0' && result[i] <= '9') {
+            if (digitsLeft > keep) {
+                result[i] = '*';
+            }
+            digitsLeft--;
+        }
+    }
+    return result;
+}
+
 // 100002 -> "**0002": receipts and screens never show the full number.
 string maskAccount(int accountNumber) {
-    string text = to_string(accountNumber);
-    for (int i = 0; i < (int)text.size() - 4; i++) {
-        text[i] = '*';
-    }
-    return text;
+    return maskDigits(to_string(accountNumber), 4);
 }
 
 // "Ali Khan" -> "A** K***": enough to check the receiver, not enough to
