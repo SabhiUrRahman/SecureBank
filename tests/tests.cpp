@@ -141,7 +141,7 @@ void testIdentityChecks() {
     check(checkCnic("00000-123456-1", clean) != "", "CNIC with 12 digits rejected");
     check(checkCnic("00000-1234567-X", clean) != "", "CNIC with a letter rejected");
     check(checkCnic("0000-01234567-1", clean) != "", "CNIC with dashes in the wrong place rejected");
-    check(checkCnic("35202-1234567-1", clean).find("practice CNIC") != string::npos,
+    check(checkCnic("99999-9999999-9", clean).find("practice CNIC") != string::npos,
           "real-looking CNIC refused: only practice numbers starting 00000");
 
     check(checkMobile("03001234567", clean) == "" && clean == "0300-1234567", "mobile without dash is tidied");

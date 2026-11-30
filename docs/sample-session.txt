@@ -61,7 +61,7 @@ This is a simulation: use made-up details only. CNIC numbers must start with 000
 Type 0 at any step to cancel.
 
 Step 1 of 7 - Your full name: Ali Khan
-Step 2 of 7 - CNIC number (like 00000-1234567-1): 35202-1234567-1
+Step 2 of 7 - CNIC number (like 00000-1234567-1): 99999-9999999-9
 [!] This simulation only accepts practice CNIC numbers that start with 00000, so no real person's CNIC is ever stored. Example: 00000-1234567-1
 Step 2 of 7 - CNIC number (like 00000-1234567-1): 00000-123456
 [!] A CNIC has 13 digits, like 00000-1234567-1.
@@ -73,10 +73,10 @@ Step 3 of 7 - Date of birth (DD-MM-YYYY): 01-01-2015
 Step 3 of 7 - Date of birth (DD-MM-YYYY): 15-08-2001
 Step 4 of 7 - Mobile number (like 0300-1234567): 12345
 [!] A mobile number has 11 digits and starts with 03, like 0300-1234567.
-Step 4 of 7 - Mobile number (like 0300-1234567): 03001234567
+Step 4 of 7 - Mobile number (like 0300-1234567): 03000000001
 
   +----------------------------------------------+
-  | SMS to ****-***4567 (simulated phone)        |
+  | SMS to ****-***0001 (simulated phone)        |
   |                                              |
   | SecureBank: your code to confirm this mobile |
   | number is 123456. It expires in 2 minutes.   |
@@ -113,7 +113,7 @@ Type the PIN again: ****
 Full name     : Ali Khan
 CNIC          : 00000-1234567-1
 Date of birth : 15-08-2001
-Mobile        : 0300-1234567
+Mobile        : 0300-0000001
 Account type  : Current account
 Username      : ali_k
 Are these details correct? (y/n): y
@@ -167,7 +167,7 @@ This is a simulation. Never use it as proof of payment.
       *** DEMO ONLY - NOT A REAL PAYMENT ***
 ==================================================
 Receipt saved: receipts/receipt_000001.txt
-Alert sent to your mobile ****-***4567.
+Alert sent to your mobile ****-***0001.
 
 --------------------------------------------------
   Welcome, Ali Khan  |  **0001  |  Rs 5,000.00  |  identity check pending
@@ -231,10 +231,10 @@ Step 2 of 7 - CNIC number (like 00000-1234567-1): 00000-1234567-1
 [!] An account with this CNIC already exists. Log in instead, or visit a branch if you forgot your details.
 Step 2 of 7 - CNIC number (like 00000-1234567-1): 00000-7654321-2
 Step 3 of 7 - Date of birth (DD-MM-YYYY): 01/03/1999
-Step 4 of 7 - Mobile number (like 0300-1234567): 0321-7654321
+Step 4 of 7 - Mobile number (like 0300-1234567): 0321-0000002
 
   +----------------------------------------------+
-  | SMS to ****-***4321 (simulated phone)        |
+  | SMS to ****-***0002 (simulated phone)        |
   |                                              |
   | SecureBank: your code to confirm this mobile |
   | number is 123456. It expires in 2 minutes.   |
@@ -267,7 +267,7 @@ Type the PIN again: ****
 Full name     : Sara Malik
 CNIC          : 00000-7654321-2
 Date of birth : 01-03-1999
-Mobile        : 0321-7654321
+Mobile        : 0321-0000002
 Account type  : Asaan account
 Username      : sara_m
 Are these details correct? (y/n): y
@@ -321,7 +321,7 @@ Account number : 100002
 IBAN           : PK32 DEMO 0000 0000 0010 0002
 Account type   : Asaan account
 Identity check : pending (visit a branch officer)
-Mobile         : ****-***4321
+Mobile         : ****-***0002
 Balance        : Rs 0.00
 Limits         : withdraw up to Rs 25,000.00, send up to Rs 50,000.00 at a time, deposit up to Rs 100,000.00
 Daily limit    : Rs 50,000.00, left today Rs 50,000.00
@@ -392,7 +392,7 @@ Account number to verify (0 to cancel): 100001
 Name          : Ali Khan
 CNIC          : 00000-1234567-1
 Date of birth : 15-08-2001
-Mobile        : 0300-1234567
+Mobile        : 0300-0000001
 Account type  : Current account
 
 In a real branch the officer now checks the original CNIC and NADRA biometrics.
@@ -425,7 +425,7 @@ Account number to verify (0 to cancel): 100002
 Name          : Sara Malik
 CNIC          : 00000-7654321-2
 Date of birth : 01-03-1999
-Mobile        : 0321-7654321
+Mobile        : 0321-0000002
 Account type  : Asaan account
 
 In a real branch the officer now checks the original CNIC and NADRA biometrics.
@@ -481,7 +481,7 @@ Password: *********
 Password correct. We sent a one-time code to your mobile number.
 
   +----------------------------------------------+
-  | SMS to ****-***4567 (simulated phone)        |
+  | SMS to ****-***0001 (simulated phone)        |
   |                                              |
   | SecureBank: your login code is 123456. It    |
   | expires in 2 minutes. Never share it with    |
@@ -565,7 +565,7 @@ This is a simulation. Never use it as proof of payment.
       *** DEMO ONLY - NOT A REAL PAYMENT ***
 ==================================================
 Receipt saved: receipts/receipt_000002.txt
-Alert sent to your mobile ****-***4567.
+Alert sent to your mobile ****-***0001.
 
 Press Enter to continue...
 
@@ -602,7 +602,7 @@ Is this the right person? (y/n): y
 A nickname for this payee, like Sara or Landlord (0 to cancel): Sara
 
   +----------------------------------------------+
-  | SMS to ****-***4567 (simulated phone)        |
+  | SMS to ****-***0001 (simulated phone)        |
   |                                              |
   | SecureBank: your code to add the payee Sara  |
   | is 123456. It expires in 2 minutes. Never    |
@@ -611,7 +611,7 @@ A nickname for this payee, like Sara or Landlord (0 to cancel): Sara
 
 Enter the 6-digit code from the SMS (0 to cancel): 123456
 Payee saved: Sara (**0002).
-Alert sent to your mobile ****-***4567.
+Alert sent to your mobile ****-***0001.
 
 --------------------------------------------------
   Send money to Sara
@@ -641,7 +641,7 @@ This is a simulation. Never use it as proof of payment.
       *** DEMO ONLY - NOT A REAL PAYMENT ***
 ==================================================
 Receipt saved: receipts/receipt_000003.txt
-Alert sent to your mobile ****-***4567.
+Alert sent to your mobile ****-***0001.
 
 Press Enter to continue...
 
@@ -683,7 +683,7 @@ This is a simulation. Never use it as proof of payment.
       *** DEMO ONLY - NOT A REAL PAYMENT ***
 ==================================================
 Receipt saved: receipts/receipt_000005.txt
-Alert sent to your mobile ****-***4567.
+Alert sent to your mobile ****-***0001.
 
 Press Enter to continue...
 
@@ -730,7 +730,7 @@ This transfer is on hold for a security check. Nothing has been sent yet.
 Reason: New payee (added in the last 24 hours) and Rs 10,000.00 or more.
 Rs 12,000.00 is set aside from your balance until the bank decides.
 A bank officer will call you on your registered mobile number to confirm it.
-Alert sent to your mobile ****-***4567.
+Alert sent to your mobile ****-***0001.
 
 Press Enter to continue...
 
@@ -901,7 +901,7 @@ Highest allowed  : Rs 500,000.00 (Current account)
 Lowering works at once. Raising needs a one-time code and starts after 2 hours.
 New daily limit (Rs, 0 to cancel): 3000
 Done. Your daily limit is now Rs 3,000.00.
-Alert sent to your mobile ****-***4567.
+Alert sent to your mobile ****-***0001.
 
 --------------------------------------------------
   Settings and security
@@ -921,7 +921,7 @@ Now choose your new PIN.
 Transaction PIN (4 digits): ****
 Type the PIN again: ****
 PIN changed.
-Alert sent to your mobile ****-***4567.
+Alert sent to your mobile ****-***0001.
 
 --------------------------------------------------
   Settings and security
@@ -944,7 +944,7 @@ Lowering works at once. Raising needs a one-time code and starts after 2 hours.
 New daily limit (Rs, 0 to cancel): 300000
 
   +----------------------------------------------+
-  | SMS to ****-***4567 (simulated phone)        |
+  | SMS to ****-***0001 (simulated phone)        |
   |                                              |
   | SecureBank: your code to raise your daily    |
   | limit is 123456. It expires in 2 minutes.    |
@@ -954,7 +954,7 @@ New daily limit (Rs, 0 to cancel): 300000
 
 Enter the 6-digit code from the SMS (0 to cancel): 123456
 Your daily limit will become Rs 300,000.00 at 2026-11-30 12:00:00. Until then it stays Rs 3,000.00.
-Alert sent to your mobile ****-***4567.
+Alert sent to your mobile ****-***0001.
 
 --------------------------------------------------
   Settings and security
@@ -1034,7 +1034,7 @@ Choose: 1
 Describe the problem in a few words (0 to cancel): My transfer of Rs 12,000 to Sara is on hold. Please check it.
 Thank you. Your complaint number is 000001.
 A bank officer will reply here and in your alerts.
-Alert sent to your mobile ****-***4567.
+Alert sent to your mobile ****-***0001.
 
 --------------------------------------------------
   Help and complaints
@@ -1275,7 +1275,7 @@ Hold number to check (0 to cancel): 1
 --------------------------------------------------
   Check hold 0001
 --------------------------------------------------
-Customer : Ali Khan (100001), mobile 0300-1234567
+Customer : Ali Khan (100001), mobile 0300-0000001
 Amount   : Rs 12,000.00 to 100002
 Reason   : New payee (added in the last 24 hours) and Rs 10,000.00 or more.
 
@@ -1511,7 +1511,7 @@ Password: *********
 Password correct. We sent a one-time code to your mobile number.
 
   +----------------------------------------------+
-  | SMS to ****-***4321 (simulated phone)        |
+  | SMS to ****-***0002 (simulated phone)        |
   |                                              |
   | SecureBank: your login code is 123456. It    |
   | expires in 2 minutes. Never share it with    |
@@ -1640,7 +1640,7 @@ Password: *********
 Password correct. We sent a one-time code to your mobile number.
 
   +----------------------------------------------+
-  | SMS to ****-***4567 (simulated phone)        |
+  | SMS to ****-***0001 (simulated phone)        |
   |                                              |
   | SecureBank: your login code is 123456. It    |
   | expires in 2 minutes. Never share it with    |
@@ -1712,7 +1712,7 @@ Use this if your phone is lost, or if someone else may know your password or PIN
 Nothing can be withdrawn or sent until a bank officer checks your CNIC and unblocks it.
 Block your account now? (y/n): y
 Your account is blocked. You have been logged out.
-Alert sent to your mobile ****-***4567.
+Alert sent to your mobile ****-***0001.
 
 --------------------------------------------------
   SecureBank - Main menu
