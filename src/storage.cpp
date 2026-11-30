@@ -139,6 +139,16 @@ bool saveTransactions(const vector<Transaction>& transactions) {
     return file.good();
 }
 
+int loadBank(BankData& bank) {
+    return loadAccounts(bank.accounts) + loadTransactions(bank.transactions);
+}
+
+bool saveBank(const BankData& bank) {
+    bool accountsSaved = saveAccounts(bank.accounts);
+    bool transactionsSaved = saveTransactions(bank.transactions);
+    return accountsSaved && transactionsSaved;
+}
+
 void logActivity(const string& event, const string& username) {
     ofstream file(ACTIVITY_FILE, ios::app);   // ios::app = add to the end
     if (file.is_open()) {

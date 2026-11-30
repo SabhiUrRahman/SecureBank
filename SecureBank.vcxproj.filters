@@ -15,17 +15,22 @@
     <ClCompile Include="src\auth.cpp"><Filter>Source Files</Filter></ClCompile>
     <ClCompile Include="src\bank.cpp"><Filter>Source Files</Filter></ClCompile>
     <ClCompile Include="src\receipt.cpp"><Filter>Source Files</Filter></ClCompile>
+    <ClCompile Include="src\screens.cpp"><Filter>Source Files</Filter></ClCompile>
     <ClCompile Include="src\security.cpp"><Filter>Source Files</Filter></ClCompile>
     <ClCompile Include="src\storage.cpp"><Filter>Source Files</Filter></ClCompile>
+    <ClCompile Include="src\ui.cpp"><Filter>Source Files</Filter></ClCompile>
     <ClCompile Include="src\utils.cpp"><Filter>Source Files</Filter></ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="src\auth.h"><Filter>Header Files</Filter></ClInclude>
     <ClInclude Include="src\bank.h"><Filter>Header Files</Filter></ClInclude>
+    <ClInclude Include="src\config.h"><Filter>Header Files</Filter></ClInclude>
     <ClInclude Include="src\receipt.h"><Filter>Header Files</Filter></ClInclude>
+    <ClInclude Include="src\screens.h"><Filter>Header Files</Filter></ClInclude>
     <ClInclude Include="src\security.h"><Filter>Header Files</Filter></ClInclude>
     <ClInclude Include="src\storage.h"><Filter>Header Files</Filter></ClInclude>
     <ClInclude Include="src\types.h"><Filter>Header Files</Filter></ClInclude>
+    <ClInclude Include="src\ui.h"><Filter>Header Files</Filter></ClInclude>
     <ClInclude Include="src\utils.h"><Filter>Header Files</Filter></ClInclude>
   </ItemGroup>
 </Project>

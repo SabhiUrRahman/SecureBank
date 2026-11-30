@@ -3,6 +3,8 @@
 
 using namespace std;
 
+// ---------- finding things ----------
+
 int findAccountByNumber(const vector<Account>& accounts, int accountNumber) {
     for (size_t i = 0; i < accounts.size(); i++) {
         if (accounts[i].accountNumber == accountNumber) {
@@ -18,6 +20,15 @@ int findAccountByUsername(const vector<Account>& accounts, const string& usernam
     string wanted = toLowerCase(username);
     for (size_t i = 0; i < accounts.size(); i++) {
         if (toLowerCase(accounts[i].username) == wanted) {
+            return (int)i;
+        }
+    }
+    return -1;
+}
+
+int findTransaction(const vector<Transaction>& transactions, int id) {
+    for (size_t i = 0; i < transactions.size(); i++) {
+        if (transactions[i].id == id) {
             return (int)i;
         }
     }
@@ -44,29 +55,18 @@ int nextTransactionId(const vector<Transaction>& transactions) {
     return highest + 1;
 }
 
-int findTransaction(const vector<Transaction>& transactions, int id) {
-    for (size_t i = 0; i < transactions.size(); i++) {
-        if (transactions[i].id == id) {
-            return (int)i;
+bool hasCustomers(const vector<Account>& accounts) {
+    for (size_t i = 0; i < accounts.size(); i++) {
+        if (accounts[i].role == "customer") {
+            return true;
         }
     }
-    return -1;
+    return false;
 }
 
-static Transaction makeTransaction(int id, int accountNumber, const string& type,
-                                   Paisa amount, Paisa balanceAfter, int otherAccount) {
-    Transaction t;
-    t.id = id;
-    t.accountNumber = accountNumber;
-    t.type = type;
-    t.amount = amount;
-    t.balanceAfter = balanceAfter;
-    t.otherAccount = otherAccount;
-    t.dateTime = currentDateTime();
-    return t;
-}
+// ---------- checks ----------
 
-// Checks shared by every money operation.
+// Shared by every money action: does this account exist, and may it use money?
 static string checkAccountCanUseMoney(const vector<Account>& accounts, int index) {
     if (index < 0 || index >= (int)accounts.size()) {
         return "Account not found.";
@@ -80,80 +80,128 @@ static string checkAccountCanUseMoney(const vector<Account>& accounts, int index
     return "";
 }
 
+// Shared by every money action: is the amount above zero and inside the limit?
+// 'action' is the word used in the message: "deposit", "withdrawal" or "transfer".
+static string checkAmount(Paisa amount, Paisa limit, const string& action) {
+    if (amount <= 0) {
+        return "Amount must be more than zero.";
+    }
+    if (amount > limit) {
+        return "One " + action + " can be at most " + formatMoney(limit) + ".";
+    }
+    return "";
+}
+
+static string checkEnoughBalance(const Account& account, Paisa amount) {
+    if (amount > account.balance) {
+        return "Not enough balance. You have " + formatMoney(account.balance) + ".";
+    }
+    return "";
+}
+
+string checkDeposit(const vector<Account>& accounts, int accountIndex, Paisa amount) {
+    string problem = checkAccountCanUseMoney(accounts, accountIndex);
+    if (problem == "") problem = checkAmount(amount, MAX_DEPOSIT, "deposit");
+    if (problem == "" && accounts[accountIndex].balance + amount > MAX_BALANCE) {
+        problem = "This deposit would go over the account limit.";
+    }
+    return problem;
+}
+
+string checkWithdraw(const vector<Account>& accounts, int accountIndex, Paisa amount) {
+    string problem = checkAccountCanUseMoney(accounts, accountIndex);
+    if (problem == "") problem = checkAmount(amount, MAX_WITHDRAW, "withdrawal");
+    if (problem == "") problem = checkEnoughBalance(accounts[accountIndex], amount);
+    return problem;
+}
+
+string checkReceiver(const vector<Account>& accounts, int fromIndex, int toAccountNumber) {
+    int toIndex = findAccountByNumber(accounts, toAccountNumber);
+    if (toIndex == -1 || accounts[toIndex].role != "customer") {
+        return "Receiver account not found. Check the number and try again.";
+    }
+    if (toIndex == fromIndex) {
+        return "You cannot transfer to your own account.";
+    }
+    if (accounts[toIndex].locked) {
+        return "The receiver account cannot accept money right now.";
+    }
+    return "";
+}
+
+string checkTransfer(const vector<Account>& accounts, int fromIndex, int toAccountNumber, Paisa amount) {
+    string problem = checkAccountCanUseMoney(accounts, fromIndex);
+    if (problem == "") problem = checkReceiver(accounts, fromIndex, toAccountNumber);
+    if (problem == "") problem = checkAmount(amount, MAX_TRANSFER, "transfer");
+    if (problem == "") problem = checkEnoughBalance(accounts[fromIndex], amount);
+    if (problem == "") {
+        int toIndex = findAccountByNumber(accounts, toAccountNumber);
+        if (accounts[toIndex].balance + amount > MAX_BALANCE) {
+            problem = "The receiver account cannot accept this amount.";
+        }
+    }
+    return problem;
+}
+
+// ---------- money actions ----------
+
+// Adds one line to the bank's records and returns it.
+static Transaction recordTransaction(vector<Transaction>& transactions, int accountNumber,
+                                     const string& type, Paisa amount, Paisa balanceAfter,
+                                     int otherAccount) {
+    Transaction t;
+    t.id = nextTransactionId(transactions);
+    t.accountNumber = accountNumber;
+    t.type = type;
+    t.amount = amount;
+    t.balanceAfter = balanceAfter;
+    t.otherAccount = otherAccount;
+    t.dateTime = currentDateTime();
+    transactions.push_back(t);
+    return t;
+}
+
 string deposit(vector<Account>& accounts, vector<Transaction>& transactions,
                int accountIndex, Paisa amount, Transaction& made) {
-    string problem = checkAccountCanUseMoney(accounts, accountIndex);
+    string problem = checkDeposit(accounts, accountIndex, amount);
     if (problem != "") return problem;
-    if (amount <= 0) return "Amount must be more than zero.";
-    if (amount > MAX_DEPOSIT) return "One deposit can be at most " + formatMoney(MAX_DEPOSIT) + ".";
 
     Account& account = accounts[accountIndex];
-    if (account.balance + amount > MAX_BALANCE) {
-        return "This deposit would go over the account limit.";
-    }
-
     account.balance += amount;
-    made = makeTransaction(nextTransactionId(transactions), account.accountNumber,
-                           "DEPOSIT", amount, account.balance, 0);
-    transactions.push_back(made);
+    made = recordTransaction(transactions, account.accountNumber, "DEPOSIT", amount, account.balance, 0);
     return "";
 }
 
 string withdraw(vector<Account>& accounts, vector<Transaction>& transactions,
                 int accountIndex, Paisa amount, Transaction& made) {
-    string problem = checkAccountCanUseMoney(accounts, accountIndex);
+    string problem = checkWithdraw(accounts, accountIndex, amount);
     if (problem != "") return problem;
-    if (amount <= 0) return "Amount must be more than zero.";
-    if (amount > MAX_WITHDRAW) return "One withdrawal can be at most " + formatMoney(MAX_WITHDRAW) + ".";
 
     Account& account = accounts[accountIndex];
-    if (amount > account.balance) {
-        return "Not enough balance. You have " + formatMoney(account.balance) + ".";
-    }
-
     account.balance -= amount;
-    made = makeTransaction(nextTransactionId(transactions), account.accountNumber,
-                           "WITHDRAW", amount, account.balance, 0);
-    transactions.push_back(made);
+    made = recordTransaction(transactions, account.accountNumber, "WITHDRAW", amount, account.balance, 0);
     return "";
 }
 
 string transfer(vector<Account>& accounts, vector<Transaction>& transactions,
                 int fromIndex, int toAccountNumber, Paisa amount, Transaction& made) {
-    string problem = checkAccountCanUseMoney(accounts, fromIndex);
+    string problem = checkTransfer(accounts, fromIndex, toAccountNumber, amount);
     if (problem != "") return problem;
 
-    int toIndex = findAccountByNumber(accounts, toAccountNumber);
-    if (toIndex == -1 || accounts[toIndex].role != "customer") {
-        return "Receiver account not found.";
-    }
-    if (toIndex == fromIndex) return "You cannot transfer to your own account.";
-    if (accounts[toIndex].locked) return "The receiver account cannot accept money right now.";
-    if (amount <= 0) return "Amount must be more than zero.";
-    if (amount > MAX_TRANSFER) return "One transfer can be at most " + formatMoney(MAX_TRANSFER) + ".";
-
+    // All checks passed: change both balances together.
     Account& sender = accounts[fromIndex];
-    Account& receiver = accounts[toIndex];
-    if (amount > sender.balance) {
-        return "Not enough balance. You have " + formatMoney(sender.balance) + ".";
-    }
-    if (receiver.balance + amount > MAX_BALANCE) {
-        return "The receiver account cannot accept this amount.";
-    }
-
-    // All checks passed: now change both balances together.
+    Account& receiver = accounts[findAccountByNumber(accounts, toAccountNumber)];
     sender.balance -= amount;
     receiver.balance += amount;
 
-    int id = nextTransactionId(transactions);
-    made = makeTransaction(id, sender.accountNumber, "TRANSFER_OUT",
-                           amount, sender.balance, receiver.accountNumber);
-    Transaction received = makeTransaction(id + 1, receiver.accountNumber, "TRANSFER_IN",
-                                           amount, receiver.balance, sender.accountNumber);
-    transactions.push_back(made);
-    transactions.push_back(received);
+    made = recordTransaction(transactions, sender.accountNumber, "TRANSFER_OUT",
+                             amount, sender.balance, receiver.accountNumber);
+    recordTransaction(transactions, receiver.accountNumber, "TRANSFER_IN",
+                      amount, receiver.balance, sender.accountNumber);
     return "";
 }
+
+// ---------- reports ----------
 
 vector<Transaction> lastTransactions(const vector<Transaction>& transactions,
                                      int accountNumber, int count) {

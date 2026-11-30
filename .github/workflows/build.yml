@@ -34,23 +34,34 @@ jobs:
       - name: Run the tests
         run: .\bin\Release\SecureBank.Tests.exe
 
-      - name: Run the full demo (admin, two customers, money, lockout, receipts)
+      - name: Run the full demo (no account yet, opening, money, lockout, receipts, admin)
         shell: pwsh
         run: |
           cmd /c "bin\Release\SecureBank.exe < tests\demo\full-demo-input.txt > demo-output.txt"
           Get-Content demo-output.txt
           $out = Get-Content demo-output.txt -Raw
           $expected = @(
+            "Simulation for learning. Not a real bank.",
             "Admin account created.",
-            "Your account number is 100002.",
-            "Your account number is 100003.",
+            "Tip: new here? Choose 1 to open your account first.",
+            "Wrong username or password.",
+            "I don't have an account yet: open one",
+            "Your account is open. Your account number is 100002.",
+            "You are now logged in.",
             "Receipt saved: receipts/receipt_000001.txt",
+            "DEMO ONLY - NOT A REAL PAYMENT",
             "One withdrawal can be at most Rs 50,000.00.",
+            "Receiver account not found.",
+            "Your account number is 100003.",
+            "so there is nothing to withdraw",
+            "You cannot transfer to your own account.",
+            "Not enough balance. You have Rs 3,999.50.",
             "Receiver: S*** M****",
             "Receipt saved: receipts/receipt_000003.txt",
             "This account is now locked.",
             "VALID: receipts/receipt_000003.txt matches the bank's records.",
-            "Account 100003 is unlocked."
+            "Account 100003 is unlocked.",
+            "Total of all balances: Rs 3,999.50"
           )
           foreach ($line in $expected) {
             if (-not $out.Contains($line)) { throw "Missing in demo output: $line" }

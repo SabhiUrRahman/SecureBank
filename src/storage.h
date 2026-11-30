@@ -20,6 +20,10 @@ int loadTransactions(std::vector<Transaction>& transactions);
 bool saveAccounts(const std::vector<Account>& accounts);
 bool saveTransactions(const std::vector<Transaction>& transactions);
 
+// Load or save everything at once.
+int loadBank(BankData& bank);
+bool saveBank(const BankData& bank);
+
 // The activity log records who did what and when. It never stores passwords.
 void logActivity(const std::string& event, const std::string& username);
 std::vector<std::string> lastActivityLines(int count);

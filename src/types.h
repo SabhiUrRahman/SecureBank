@@ -2,6 +2,7 @@
 #define TYPES_H
 
 #include <string>
+#include <vector>
 
 // Money is stored in paisa (1 rupee = 100 paisa) as a whole number.
 // A double cannot hold values like 0.10 exactly, so money kept in a
@@ -29,6 +30,12 @@ struct Transaction {
     Paisa balanceAfter;
     int otherAccount;          // the other side of a transfer, 0 otherwise
     std::string dateTime;
+};
+
+// Everything the bank keeps, passed around together.
+struct BankData {
+    std::vector<Account> accounts;
+    std::vector<Transaction> transactions;
 };
 
 #endif

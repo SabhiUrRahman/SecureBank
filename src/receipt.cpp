@@ -1,5 +1,6 @@
 #include "receipt.h"
 #include "bank.h"
+#include "config.h"
 #include "storage.h"
 #include "utils.h"
 
@@ -21,12 +22,21 @@ static string field(const string& label, const string& value) {
     return padded + ": " + value + "\n";
 }
 
+// Puts text in the middle of a 50-character line.
+static string centered(const string& text) {
+    int spaces = (50 - (int)text.size()) / 2;
+    if (spaces < 0) {
+        spaces = 0;
+    }
+    return string(spaces, ' ') + text + "\n";
+}
+
 string buildReceipt(const Account& account, const Transaction& t) {
     string line(50, '=');
     stringstream out;
     out << line << "\n";
-    out << "                SECUREBANK RECEIPT\n";
-    out << "        (learning project, not a real bank)\n";
+    out << centered(toUpperCase(BANK_NAME) + " RECEIPT");
+    out << centered("*** " + RECEIPT_NOTICE + " ***");
     out << line << "\n";
     out << field("Receipt No", padNumber(t.id, 6));
     out << field("Date & Time", t.dateTime);
@@ -40,7 +50,9 @@ string buildReceipt(const Account& account, const Transaction& t) {
     }
     out << field("Balance After", formatMoney(t.balanceAfter));
     out << string(50, '-') << "\n";
-    out << "To check this receipt: SecureBank > Verify a receipt\n";
+    out << "To check this receipt: " << BANK_NAME << " > Verify a receipt\n";
+    out << "This is a simulation. Never use it as proof of payment.\n";
+    out << centered("*** " + RECEIPT_NOTICE + " ***");
     out << line << "\n";
     return out.str();
 }

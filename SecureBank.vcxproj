@@ -76,17 +76,22 @@
     <ClCompile Include="src\auth.cpp" />
     <ClCompile Include="src\bank.cpp" />
     <ClCompile Include="src\receipt.cpp" />
+    <ClCompile Include="src\screens.cpp" />
     <ClCompile Include="src\security.cpp" />
     <ClCompile Include="src\storage.cpp" />
+    <ClCompile Include="src\ui.cpp" />
     <ClCompile Include="src\utils.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="src\auth.h" />
     <ClInclude Include="src\bank.h" />
+    <ClInclude Include="src\config.h" />
     <ClInclude Include="src\receipt.h" />
+    <ClInclude Include="src\screens.h" />
     <ClInclude Include="src\security.h" />
     <ClInclude Include="src\storage.h" />
     <ClInclude Include="src\types.h" />
+    <ClInclude Include="src\ui.h" />
     <ClInclude Include="src\utils.h" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />

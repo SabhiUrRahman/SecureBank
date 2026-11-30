@@ -49,6 +49,7 @@ void testMoney() {
 void testMasking() {
     check(maskAccount(100002) == "**0002", "maskAccount hides all but 4 digits");
     check(maskName("Ali Khan") == "A** K***", "maskName keeps first letters");
+    check(toUpperCase("SecureBank 1") == "SECUREBANK 1", "toUpperCase");
 }
 
 void testPasswords() {
@@ -140,6 +141,42 @@ void testMoneyMoves() {
     check(transfer(accounts, transactions, ali, saraNumber, 100, made) != "", "cannot send to a locked account");
 }
 
+// The check functions are what the screens use to warn early. They must
+// give the same answer as the real action, and never change anything.
+void testChecks() {
+    vector<Account> accounts;
+    vector<Transaction> transactions;
+    int admin = -1, ali = -1, sara = -1;
+    createAccount(accounts, "boss", "Bank Admin", "admin2024x", "admin", admin);
+    check(!hasCustomers(accounts), "a bank with only an admin has no customers");
+    createAccount(accounts, "ali_k", "Ali Khan", "garden42x", "customer", ali);
+    createAccount(accounts, "sara_m", "Sara Malik", "river77yy", "customer", sara);
+    check(hasCustomers(accounts), "hasCustomers after a customer opens an account");
+
+    Transaction made;
+    deposit(accounts, transactions, ali, 300000, made);          // Rs 3,000
+    size_t before = transactions.size();
+    Paisa balance = accounts[ali].balance;
+
+    check(checkWithdraw(accounts, ali, 100000) == "", "checkWithdraw allows Rs 1,000");
+    check(checkWithdraw(accounts, ali, 400000).find("Not enough balance") == 0,
+          "checkWithdraw explains a low balance");
+    check(checkWithdraw(accounts, ali, MAX_WITHDRAW + 1).find("can be at most") != string::npos,
+          "checkWithdraw explains the limit");
+    check(checkDeposit(accounts, admin, 100) != "", "checkDeposit refuses the admin account");
+
+    int saraNumber = accounts[sara].accountNumber;
+    check(checkReceiver(accounts, ali, saraNumber) == "", "checkReceiver accepts another customer");
+    check(checkReceiver(accounts, ali, accounts[ali].accountNumber) != "", "checkReceiver refuses yourself");
+    check(checkReceiver(accounts, ali, 999999).find("not found") != string::npos,
+          "checkReceiver refuses a missing account");
+    check(checkTransfer(accounts, ali, saraNumber, 100000) == "", "checkTransfer allows Rs 1,000");
+    check(checkTransfer(accounts, ali, saraNumber, 400000) != "", "checkTransfer refuses more than the balance");
+
+    check(accounts[ali].balance == balance && transactions.size() == before,
+          "checks never change balances or records");
+}
+
 void testReceipts() {
     vector<Account> accounts;
     vector<Transaction> transactions;
@@ -153,6 +190,8 @@ void testReceipts() {
     check(saveReceipt(fileName, text), "receipt file saved");
     check(text.find(to_string(accounts[ali].accountNumber)) == string::npos,
           "receipt does not show the full account number");
+    check(text.find("DEMO ONLY - NOT A REAL PAYMENT") != string::npos,
+          "receipt says it is a demo, not a real payment");
     check(verifyReceipt(fileName, transactions) == "", "a real receipt is valid");
 
     // Someone edits the amount on the receipt...
@@ -173,6 +212,7 @@ int main() {
     testPasswords();
     testSignupAndLogin();
     testMoneyMoves();
+    testChecks();
     testReceipts();
 
     cout << "\n" << passed << " passed, " << failed << " failed\n";

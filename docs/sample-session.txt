@@ -1,0 +1,527 @@
+
+==================================================
+  SECUREBANK
+  Simulation for learning. Not a real bank. No real money.
+==================================================
+
+--------------------------------------------------
+  Welcome! First, set up the bank admin
+--------------------------------------------------
+The admin can see all accounts and unlock locked ones.
+
+Admin full name: Bank Admin
+Admin username: bankadmin
+Password: **********
+Type the password again: **********
+Admin account created.
+
+Tip: new here? Choose 1 to open your account first.
+
+--------------------------------------------------
+  SecureBank - Main menu
+--------------------------------------------------
+1. Open a new account
+2. Log in
+3. Verify a receipt
+4. Exit
+Choose: 2
+
+--------------------------------------------------
+  Log in
+--------------------------------------------------
+Username: ali_k
+Password: *********
+[!] Wrong username or password.
+
+--------------------------------------------------
+  What would you like to do?
+--------------------------------------------------
+1. Try again
+2. I don't have an account yet: open one
+3. Back to main menu
+Choose: 2
+
+--------------------------------------------------
+  Open a new account
+--------------------------------------------------
+3 short steps: your name, a username and a password.
+Type 0 at any step to cancel.
+
+Step 1 - Your full name: Ali Khan
+Step 2 - Choose a username (4-20 letters, digits or _): ali_k
+Step 3 - Choose a password: at least 8 characters, with a letter and a digit.
+Password: *********
+Type the password again: *********
+
+--------------------------------------------------
+  Please check your details
+--------------------------------------------------
+Full name : Ali Khan
+Username  : ali_k
+Open this account? (y/n): y
+
+Your account is open. Your account number is 100002.
+Share this number with people who send you money. Never share your password.
+You are now logged in. Your balance is Rs 0.00.
+Make your first deposit now? (y/n): y
+
+--------------------------------------------------
+  Deposit
+--------------------------------------------------
+Balance: Rs 0.00
+Amount to deposit (Rs, 0 to cancel): 5000
+
+==================================================
+                SECUREBANK RECEIPT
+      *** DEMO ONLY - NOT A REAL PAYMENT ***
+==================================================
+Receipt No    : 000001
+Date & Time   : 2026-11-30 12:00:00
+Account       : **0002 (Ali Khan)
+Type          : Deposit
+Amount        : Rs 5,000.00
+Balance After : Rs 5,000.00
+--------------------------------------------------
+To check this receipt: SecureBank > Verify a receipt
+This is a simulation. Never use it as proof of payment.
+      *** DEMO ONLY - NOT A REAL PAYMENT ***
+==================================================
+Receipt saved: receipts/receipt_000001.txt
+
+--------------------------------------------------
+  Welcome, Ali Khan  |  **0002  |  Rs 5,000.00
+--------------------------------------------------
+1. Check balance
+2. Deposit
+3. Withdraw
+4. Transfer money
+5. Mini statement
+6. Change password
+7. Log out
+Choose: 3
+
+--------------------------------------------------
+  Withdraw
+--------------------------------------------------
+Balance: Rs 5,000.00
+Amount to withdraw (Rs, 0 to cancel): 999999
+[!] One withdrawal can be at most Rs 50,000.00.
+Amount to withdraw (Rs, 0 to cancel): 1000.50
+
+==================================================
+                SECUREBANK RECEIPT
+      *** DEMO ONLY - NOT A REAL PAYMENT ***
+==================================================
+Receipt No    : 000002
+Date & Time   : 2026-11-30 12:00:00
+Account       : **0002 (Ali Khan)
+Type          : Withdrawal
+Amount        : Rs 1,000.50
+Balance After : Rs 3,999.50
+--------------------------------------------------
+To check this receipt: SecureBank > Verify a receipt
+This is a simulation. Never use it as proof of payment.
+      *** DEMO ONLY - NOT A REAL PAYMENT ***
+==================================================
+Receipt saved: receipts/receipt_000002.txt
+
+Press Enter to continue...
+
+--------------------------------------------------
+  Welcome, Ali Khan  |  **0002  |  Rs 3,999.50
+--------------------------------------------------
+1. Check balance
+2. Deposit
+3. Withdraw
+4. Transfer money
+5. Mini statement
+6. Change password
+7. Log out
+Choose: 4
+
+--------------------------------------------------
+  Transfer money
+--------------------------------------------------
+Balance: Rs 3,999.50
+Receiver account number (0 to cancel): 100003
+[!] Receiver account not found. Check the number and try again.
+Receiver account number (0 to cancel): 0
+Cancelled. Nothing was sent.
+
+Press Enter to continue...
+
+--------------------------------------------------
+  Welcome, Ali Khan  |  **0002  |  Rs 3,999.50
+--------------------------------------------------
+1. Check balance
+2. Deposit
+3. Withdraw
+4. Transfer money
+5. Mini statement
+6. Change password
+7. Log out
+Choose: 7
+Logged out. See you soon.
+
+--------------------------------------------------
+  SecureBank - Main menu
+--------------------------------------------------
+1. Open a new account
+2. Log in
+3. Verify a receipt
+4. Exit
+Choose: 1
+
+--------------------------------------------------
+  Open a new account
+--------------------------------------------------
+3 short steps: your name, a username and a password.
+Type 0 at any step to cancel.
+
+Step 1 - Your full name: Sara Malik
+Step 2 - Choose a username (4-20 letters, digits or _): sara_m
+Step 3 - Choose a password: at least 8 characters, with a letter and a digit.
+Password: *********
+Type the password again: *********
+
+--------------------------------------------------
+  Please check your details
+--------------------------------------------------
+Full name : Sara Malik
+Username  : sara_m
+Open this account? (y/n): y
+
+Your account is open. Your account number is 100003.
+Share this number with people who send you money. Never share your password.
+You are now logged in. Your balance is Rs 0.00.
+Make your first deposit now? (y/n): n
+
+--------------------------------------------------
+  Welcome, Sara Malik  |  **0003  |  Rs 0.00
+--------------------------------------------------
+1. Check balance
+2. Deposit
+3. Withdraw
+4. Transfer money
+5. Mini statement
+6. Change password
+7. Log out
+Choose: 3
+
+--------------------------------------------------
+  Withdraw
+--------------------------------------------------
+[!] Your balance is Rs 0.00, so there is nothing to withdraw.
+Deposit money now? (y/n): n
+
+Press Enter to continue...
+
+--------------------------------------------------
+  Welcome, Sara Malik  |  **0003  |  Rs 0.00
+--------------------------------------------------
+1. Check balance
+2. Deposit
+3. Withdraw
+4. Transfer money
+5. Mini statement
+6. Change password
+7. Log out
+Choose: 7
+Logged out. See you soon.
+
+--------------------------------------------------
+  SecureBank - Main menu
+--------------------------------------------------
+1. Open a new account
+2. Log in
+3. Verify a receipt
+4. Exit
+Choose: 2
+
+--------------------------------------------------
+  Log in
+--------------------------------------------------
+Username: ali_k
+Password: *********
+
+--------------------------------------------------
+  Welcome, Ali Khan  |  **0002  |  Rs 3,999.50
+--------------------------------------------------
+1. Check balance
+2. Deposit
+3. Withdraw
+4. Transfer money
+5. Mini statement
+6. Change password
+7. Log out
+Choose: 4
+
+--------------------------------------------------
+  Transfer money
+--------------------------------------------------
+Balance: Rs 3,999.50
+Receiver account number (0 to cancel): 100002
+[!] You cannot transfer to your own account.
+Receiver account number (0 to cancel): 100003
+Receiver: S*** M**** (**0003)
+Is this the right person? (y/n): y
+Amount to send (Rs, 0 to cancel): 5000
+[!] Not enough balance. You have Rs 3,999.50.
+Amount to send (Rs, 0 to cancel): 1500
+Send Rs 1,500.00 to **0003? (y/n): y
+Enter your password to confirm: *********
+
+==================================================
+                SECUREBANK RECEIPT
+      *** DEMO ONLY - NOT A REAL PAYMENT ***
+==================================================
+Receipt No    : 000003
+Date & Time   : 2026-11-30 12:00:00
+Account       : **0002 (Ali Khan)
+Type          : Transfer sent
+Amount        : Rs 1,500.00
+To Account    : **0003
+Balance After : Rs 2,499.50
+--------------------------------------------------
+To check this receipt: SecureBank > Verify a receipt
+This is a simulation. Never use it as proof of payment.
+      *** DEMO ONLY - NOT A REAL PAYMENT ***
+==================================================
+Receipt saved: receipts/receipt_000003.txt
+
+Press Enter to continue...
+
+--------------------------------------------------
+  Welcome, Ali Khan  |  **0002  |  Rs 2,499.50
+--------------------------------------------------
+1. Check balance
+2. Deposit
+3. Withdraw
+4. Transfer money
+5. Mini statement
+6. Change password
+7. Log out
+Choose: 5
+
+--------------------------------------------------
+  Mini statement (last 10)
+--------------------------------------------------
+Date & Time          Type                           Amount             Balance
+2026-11-30 12:00:00  Deposit                   Rs 5,000.00         Rs 5,000.00
+2026-11-30 12:00:00  Withdrawal               -Rs 1,000.50         Rs 3,999.50
+2026-11-30 12:00:00  Transfer sent            -Rs 1,500.00         Rs 2,499.50
+
+Current balance: Rs 2,499.50
+
+Press Enter to continue...
+
+--------------------------------------------------
+  Welcome, Ali Khan  |  **0002  |  Rs 2,499.50
+--------------------------------------------------
+1. Check balance
+2. Deposit
+3. Withdraw
+4. Transfer money
+5. Mini statement
+6. Change password
+7. Log out
+Choose: 7
+Logged out. See you soon.
+
+--------------------------------------------------
+  SecureBank - Main menu
+--------------------------------------------------
+1. Open a new account
+2. Log in
+3. Verify a receipt
+4. Exit
+Choose: 2
+
+--------------------------------------------------
+  Log in
+--------------------------------------------------
+Username: sara_m
+Password: *********
+[!] Wrong username or password.
+
+--------------------------------------------------
+  What would you like to do?
+--------------------------------------------------
+1. Try again
+2. I don't have an account yet: open one
+3. Back to main menu
+Choose: 1
+
+--------------------------------------------------
+  Log in
+--------------------------------------------------
+Username: sara_m
+Password: *********
+[!] Wrong username or password.
+
+--------------------------------------------------
+  What would you like to do?
+--------------------------------------------------
+1. Try again
+2. I don't have an account yet: open one
+3. Back to main menu
+Choose: 1
+
+--------------------------------------------------
+  Log in
+--------------------------------------------------
+Username: sara_m
+Password: *********
+[!] Too many wrong passwords. This account is now locked. Ask the bank admin to unlock it.
+
+--------------------------------------------------
+  SecureBank - Main menu
+--------------------------------------------------
+1. Open a new account
+2. Log in
+3. Verify a receipt
+4. Exit
+Choose: 2
+
+--------------------------------------------------
+  Log in
+--------------------------------------------------
+Username: sara_m
+Password: *********
+[!] This account is locked after too many wrong passwords. Ask the bank admin to unlock it.
+
+--------------------------------------------------
+  SecureBank - Main menu
+--------------------------------------------------
+1. Open a new account
+2. Log in
+3. Verify a receipt
+4. Exit
+Choose: 3
+
+--------------------------------------------------
+  Verify a receipt
+--------------------------------------------------
+Checks a receipt file in the receipts folder against the bank's records.
+Receipt number (0 to cancel): 3
+VALID: receipts/receipt_000003.txt matches the bank's records.
+
+--------------------------------------------------
+  SecureBank - Main menu
+--------------------------------------------------
+1. Open a new account
+2. Log in
+3. Verify a receipt
+4. Exit
+Choose: 2
+
+--------------------------------------------------
+  Log in
+--------------------------------------------------
+Username: bankadmin
+Password: **********
+
+--------------------------------------------------
+  Admin: Bank Admin
+--------------------------------------------------
+1. View all accounts
+2. Unlock an account
+3. Total money in the bank
+4. Recent activity log
+5. Log out
+Choose: 1
+
+--------------------------------------------------
+  All accounts
+--------------------------------------------------
+Number    Username        Name                  Role                   Balance  Status
+100001    bankadmin       Bank Admin            admin                  Rs 0.00  active
+100002    ali_k           Ali Khan              customer           Rs 2,499.50  active
+100003    sara_m          Sara Malik            customer           Rs 1,500.00  LOCKED
+
+Press Enter to continue...
+
+--------------------------------------------------
+  Admin: Bank Admin
+--------------------------------------------------
+1. View all accounts
+2. Unlock an account
+3. Total money in the bank
+4. Recent activity log
+5. Log out
+Choose: 2
+
+--------------------------------------------------
+  Unlock an account
+--------------------------------------------------
+100003  sara_m
+Account number to unlock (0 to cancel): 100003
+Account 100003 is unlocked. The customer can log in again.
+
+Press Enter to continue...
+
+--------------------------------------------------
+  Admin: Bank Admin
+--------------------------------------------------
+1. View all accounts
+2. Unlock an account
+3. Total money in the bank
+4. Recent activity log
+5. Log out
+Choose: 3
+
+Total of all balances: Rs 3,999.50
+
+Press Enter to continue...
+
+--------------------------------------------------
+  Admin: Bank Admin
+--------------------------------------------------
+1. View all accounts
+2. Unlock an account
+3. Total money in the bank
+4. Recent activity log
+5. Log out
+Choose: 4
+
+--------------------------------------------------
+  Recent activity (last 15)
+--------------------------------------------------
+2026-11-30 12:00:00 | DEPOSIT receipt=000001 | ali_k
+2026-11-30 12:00:00 | WITHDRAW receipt=000002 | ali_k
+2026-11-30 12:00:00 | LOGOUT | ali_k
+2026-11-30 12:00:00 | ACCOUNT_CREATED | sara_m
+2026-11-30 12:00:00 | LOGIN_OK new account | sara_m
+2026-11-30 12:00:00 | LOGOUT | sara_m
+2026-11-30 12:00:00 | LOGIN_OK | ali_k
+2026-11-30 12:00:00 | TRANSFER receipt=000003 | ali_k
+2026-11-30 12:00:00 | LOGOUT | ali_k
+2026-11-30 12:00:00 | LOGIN_FAILED | sara_m
+2026-11-30 12:00:00 | LOGIN_FAILED | sara_m
+2026-11-30 12:00:00 | ACCOUNT_LOCKED | sara_m
+2026-11-30 12:00:00 | LOGIN_WHILE_LOCKED | sara_m
+2026-11-30 12:00:00 | LOGIN_OK | bankadmin
+2026-11-30 12:00:00 | UNLOCKED account=100003 | bankadmin
+
+Press Enter to continue...
+
+--------------------------------------------------
+  Admin: Bank Admin
+--------------------------------------------------
+1. View all accounts
+2. Unlock an account
+3. Total money in the bank
+4. Recent activity log
+5. Log out
+Choose: 5
+Logged out.
+
+--------------------------------------------------
+  SecureBank - Main menu
+--------------------------------------------------
+1. Open a new account
+2. Log in
+3. Verify a receipt
+4. Exit
+Choose: 4
+Goodbye.
