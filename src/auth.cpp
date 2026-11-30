@@ -6,6 +6,8 @@
 
 using namespace std;
 
+static bool registerFailure(Account& account);     // written further down
+
 // Checks the extra details only customers give, and copies them into the account.
 static string fillCustomerDetails(const vector<Account>& accounts, const AccountForm& form, Account& a) {
     string clean = "";
@@ -71,6 +73,7 @@ string createAccount(vector<Account>& accounts, const AccountForm& form,
     a.pinHash = "";
     a.failedPins = 0;
     a.verified = true;                   // staff accounts need no identity check here
+    a.lastLogin = "";
 
     if (role == "customer") {
         problem = fillCustomerDetails(accounts, form, a);
@@ -103,11 +106,7 @@ string login(vector<Account>& accounts, const string& username,
     }
 
     if (!passwordMatches(password, account.salt, account.passwordHash)) {
-        account.failedLogins++;
-        // Admin accounts are not locked, otherwise nobody could unlock the others.
-        // A real bank would protect admins with a second factor (OTP) instead.
-        if (account.role == "customer" && account.failedLogins >= MAX_FAILED_LOGINS) {
-            account.locked = true;
+        if (registerFailure(account)) {
             event = "ACCOUNT_LOCKED";
             return "Too many wrong passwords. This account is now locked. Ask a bank officer to unlock it.";
         }
@@ -115,9 +114,64 @@ string login(vector<Account>& accounts, const string& username,
         return wrongDetails;
     }
 
-    account.failedLogins = 0;
+    // The counter is reset only when the whole login (with the code) succeeds.
     index = found;
-    event = "LOGIN_OK";
+    event = "PASSWORD_OK";
+    return "";
+}
+
+// One more failed try. Returns true when this try locks the account.
+// Admin accounts are not locked, otherwise nobody could unlock the others;
+// a real bank would protect staff accounts with a hardware token instead.
+static bool registerFailure(Account& account) {
+    account.failedLogins++;
+    if (account.role == "customer" && account.failedLogins >= MAX_FAILED_LOGINS) {
+        account.locked = true;
+        return true;
+    }
+    return false;
+}
+
+string checkOtpCode(OtpState& otp, const string& typed, long long now) {
+    if (otp.triesLeft <= 0) {
+        return "This code can no longer be used. Please start again.";
+    }
+    if (now - otp.sentAt > OTP_VALID_SECONDS) {
+        otp.triesLeft = 0;
+        return "This code has expired. Please start again to get a new one.";
+    }
+    if (typed == otp.code) {
+        otp.triesLeft = 0;                  // a code works only once
+        return "";
+    }
+    otp.triesLeft--;
+    if (otp.triesLeft == 0) {
+        return "Wrong code " + to_string(MAX_OTP_TRIES) + " times. Please start again.";
+    }
+    return "Wrong code. " + to_string(otp.triesLeft) + (otp.triesLeft == 1 ? " try" : " tries") + " left.";
+}
+
+string failSecondStep(Account& account, string& event) {
+    if (registerFailure(account)) {
+        event = "ACCOUNT_LOCKED";
+        return "Too many failed logins. This account is now locked. Ask a bank officer to unlock it.";
+    }
+    event = "OTP_FAILED";
+    return "";
+}
+
+void completeLogin(Account& account, string& previousLogin, int& wrongTries) {
+    previousLogin = account.lastLogin;
+    wrongTries = account.failedLogins;
+    account.lastLogin = currentDateTime();
+    account.failedLogins = 0;
+}
+
+string blockAccountByCustomer(Account& account) {
+    if (account.locked) {
+        return "This account is already locked.";
+    }
+    account.locked = true;
     return "";
 }
 

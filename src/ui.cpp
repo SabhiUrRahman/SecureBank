@@ -4,6 +4,7 @@
 
 #include <iostream>
 #include <cstdlib>
+#include <ctime>
 
 #ifdef _WIN32
 #include <conio.h>   // _getch: read one key without showing it
@@ -24,13 +25,23 @@ static bool inputIsKeyboard() {
 #endif
 }
 
+// How many seconds the user took to answer the last question. The screens use
+// it to log out someone who walked away from an open session.
+static long long lastAnswerSeconds = 0;
+
+long long secondsLastAnswerTook() {
+    return lastAnswerSeconds;
+}
+
 static string readTypedLine(const string& prompt) {
     cout << prompt;
+    time_t asked = time(0);
     string text;
     if (!getline(cin, text)) {
         cout << "\nInput closed. Goodbye.\n";
         exit(0);
     }
+    lastAnswerSeconds = (long long)(time(0) - asked);
     return trim(text);
 }
 
@@ -47,6 +58,7 @@ string readPassword(const string& prompt) {
 #ifdef _WIN32
     if (inputIsKeyboard()) {
         cout << prompt;
+        time_t asked = time(0);
         string password = "";
         while (true) {
             int ch = _getch();
@@ -65,6 +77,7 @@ string readPassword(const string& prompt) {
             }
         }
         cout << "\n";
+        lastAnswerSeconds = (long long)(time(0) - asked);
         return password;
     }
 #endif
@@ -193,6 +206,29 @@ void showInfo(const string& message) {
 
 void showError(const string& message) {
     cout << "[!] " << message << "\n";
+}
+
+// Adds spaces after the text until it is 'width' characters long.
+static string padRight(const string& text, int width) {
+    int spaces = width - (int)text.size();
+    if (spaces < 0) {
+        spaces = 0;
+    }
+    return text + string(spaces, ' ');
+}
+
+// There is no real phone, so an SMS is drawn on screen like a phone notification.
+void showSms(const string& mobile, const string& message) {
+    const int width = 44;
+    string border = "  +" + string(width + 2, '-') + "+\n";
+    cout << "\n" << border;
+    cout << "  | " << padRight("SMS to " + maskDigits(mobile, 4) + " (simulated phone)", width) << " |\n";
+    cout << "  | " << padRight("", width) << " |\n";
+    vector<string> lines = wrapText(message, width);
+    for (size_t i = 0; i < lines.size(); i++) {
+        cout << "  | " << padRight(lines[i], width) << " |\n";
+    }
+    cout << border << "\n";
 }
 
 void pressEnterToContinue() {

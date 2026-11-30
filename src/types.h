@@ -30,6 +30,15 @@ struct Account {
     std::string pinHash;       // 4-digit transaction PIN, hashed like the password
     int failedPins;            // wrong PINs in a row
     bool verified;             // false until a bank officer checks the CNIC
+    std::string lastLogin;     // date and time of the last full login, "" before the first
+};
+
+// A one-time code (OTP) waiting to be typed in. It lives only in memory and
+// is never written to a file or a log.
+struct OtpState {
+    std::string code;
+    long long sentAt;          // seconds, from time(0)
+    int triesLeft;
 };
 
 struct Transaction {

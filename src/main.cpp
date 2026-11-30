@@ -31,6 +31,9 @@ int main() {
     cout << "\n==================================================\n";
     cout << "  " << toUpperCase(BANK_NAME) << "\n";
     cout << "  " << DEMO_NOTICE << "\n";
+#ifdef SECUREBANK_DEMO_BUILD
+    cout << "  DEMO BUILD for automated tests: one-time codes are always 123456.\n";
+#endif
     cout << "==================================================\n";
 
     firstRunSetup(bank);

@@ -247,6 +247,68 @@ void testPins() {
           "setPin changes the PIN");
 }
 
+void testLoginSecondStep() {
+    string code = makeOtp();
+    check(code.size() == 6 && isDigitsOnly(code), "a one-time code has 6 digits");
+
+    OtpState otp;
+    otp.code = "482913";
+    otp.sentAt = 1000;
+    otp.triesLeft = MAX_OTP_TRIES;
+    check(checkOtpCode(otp, "111111", 1010) == "Wrong code. 2 tries left.", "wrong code: 2 tries left");
+    check(checkOtpCode(otp, "482913", 1020) == "", "right code accepted");
+    check(checkOtpCode(otp, "482913", 1030) != "", "a code works only once");
+
+    otp.triesLeft = MAX_OTP_TRIES;
+    check(checkOtpCode(otp, "482913", 1000 + OTP_VALID_SECONDS + 1).find("expired") != string::npos &&
+          otp.triesLeft == 0, "a code expires after 2 minutes");
+
+    otp.triesLeft = MAX_OTP_TRIES;
+    otp.sentAt = 2000;
+    checkOtpCode(otp, "000001", 2001);
+    checkOtpCode(otp, "000002", 2002);
+    check(checkOtpCode(otp, "000003", 2003).find("3 times") != string::npos && otp.triesLeft == 0,
+          "3 wrong codes end the attempt");
+
+    vector<Account> accounts;
+    int ali = addCustomer(accounts, "ali_k", "Ali Khan", "garden42x");
+    int boss = addAdmin(accounts, "boss", "Bank Admin", "admin2024x");
+    string event;
+    check(failSecondStep(accounts[ali], event) == "" && event == "OTP_FAILED" && accounts[ali].failedLogins == 1,
+          "a failed code counts as a failed login");
+    int index = -1;
+    login(accounts, "ali_k", "wrong1234", index, event);
+    check(failSecondStep(accounts[ali], event) != "" && event == "ACCOUNT_LOCKED" && accounts[ali].locked,
+          "failed codes and wrong passwords together lock the account");
+    failSecondStep(accounts[boss], event);
+    failSecondStep(accounts[boss], event);
+    failSecondStep(accounts[boss], event);
+    check(!accounts[boss].locked, "the officer account is never locked");
+
+    unlockAccount(accounts, accounts[ali].accountNumber);
+    string previous = "x";
+    int wrongTries = -1;
+    completeLogin(accounts[ali], previous, wrongTries);
+    check(previous == "" && wrongTries == 0 && accounts[ali].lastLogin != "", "first login is remembered");
+    login(accounts, "ali_k", "wrong1234", index, event);
+    login(accounts, "ali_k", "garden42x", index, event);
+    check(event == "PASSWORD_OK" && accounts[ali].failedLogins == 1,
+          "a right password alone does not finish the login");
+    string first = accounts[ali].lastLogin;
+    completeLogin(accounts[ali], previous, wrongTries);
+    check(previous == first && wrongTries == 1 && accounts[ali].failedLogins == 0,
+          "the next login shows the last login and 1 failed attempt");
+
+    check(blockAccountByCustomer(accounts[ali]) == "" && accounts[ali].locked, "a customer can block their own account");
+    check(blockAccountByCustomer(accounts[ali]) != "", "blocking twice says it is already locked");
+
+    check(!isSessionExpired(SESSION_TIMEOUT_SECONDS) && isSessionExpired(SESSION_TIMEOUT_SECONDS + 1),
+          "a session ends after 5 minutes without an answer");
+
+    vector<string> lines = wrapText("one two three", 7);
+    check(lines.size() == 2 && lines[0] == "one two" && lines[1] == "three", "wrapText breaks between words");
+}
+
 void testMoneyMoves() {
     vector<Account> accounts;
     vector<Transaction> transactions;
@@ -384,6 +446,7 @@ int main() {
     testOpeningAccounts();
     testLogin();
     testPins();
+    testLoginSecondStep();
     testMoneyMoves();
     testPendingAndLimits();
     testChecks();

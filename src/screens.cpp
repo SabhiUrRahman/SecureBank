@@ -13,6 +13,7 @@
 #include <iomanip>
 #include <string>
 #include <vector>
+#include <ctime>
 
 using namespace std;
 
@@ -22,6 +23,10 @@ static void customerMenu(BankData& bank, int index);
 static void adminMenu(BankData& bank, int index);
 static void cashFlow(BankData& bank, int index, bool isDeposit);
 
+// Set when a session ends in the middle of a task (for example the user walked
+// away at the PIN question), so the menu knows to log out.
+static bool sessionOver = false;
+
 // =====================================================================
 // Small helpers shared by many screens
 // =====================================================================
@@ -29,6 +34,46 @@ static void cashFlow(BankData& bank, int index, bool isDeposit);
 static void saveOrWarn(const BankData& bank) {
     if (!saveBank(bank)) {
         showError("The data files could not be saved.");
+    }
+}
+
+// Someone who leaves an open session for too long is logged out, like a bank app does.
+static bool sessionTimedOut(const BankData& bank, int index) {
+    if (!isSessionExpired(secondsLastAnswerTook())) {
+        return false;
+    }
+    logActivity("SESSION_TIMEOUT", bank.accounts[index].username);
+    showError("You were away for more than " + to_string(SESSION_TIMEOUT_SECONDS / 60) +
+              " minutes, so you have been logged out to keep your account safe.");
+    return true;
+}
+
+// Sends a one-time code to a mobile number and asks for it.
+// Returns "ok", "cancelled" or "failed" (expired, or wrong 3 times).
+static string otpCheck(const string& mobile, const string& what, const string& username) {
+    OtpState otp;
+    otp.code = makeOtp();
+    otp.sentAt = (long long)time(0);
+    otp.triesLeft = MAX_OTP_TRIES;
+    showSms(mobile, BANK_NAME + ": your " + what + " is " + otp.code +
+                    ". It expires in 2 minutes. Never share it with anyone, not even bank staff.");
+    logActivity("OTP_SENT", username);       // the code itself is never logged
+
+    while (true) {
+        string typed = readLine("Enter the 6-digit code from the SMS (0 to cancel): ");
+        if (typed == "0") {
+            return "cancelled";
+        }
+        string problem = checkOtpCode(otp, typed, (long long)time(0));
+        if (problem == "") {
+            logActivity("OTP_OK", username);
+            return "ok";
+        }
+        showError(problem);
+        if (otp.triesLeft == 0) {
+            logActivity("OTP_WRONG_OR_EXPIRED", username);
+            return "failed";
+        }
     }
 }
 
@@ -109,8 +154,13 @@ static bool confirmWithPin(BankData& bank, int index) {
         saveOrWarn(bank);
         logActivity("PIN_SET", me.username);
     }
+    string pin = readPassword("Transaction PIN: ");
+    if (sessionTimedOut(bank, index)) {
+        sessionOver = true;              // nothing moves, and the menu logs out
+        return false;
+    }
     string event = "";
-    string problem = checkPin(me, readPassword("Transaction PIN: "), event);
+    string problem = checkPin(me, pin, event);
     saveOrWarn(bank);                    // wrong-PIN counts are saved too
     if (problem == "") {
         return true;
@@ -191,8 +241,18 @@ static int openAccountFlow(BankData& bank) {
     form.dateOfBirth = askDetail(bank, "Step 3 of 7 - Date of birth (DD-MM-YYYY): ", "dob");
     if (form.dateOfBirth == "") return cancelOpening();
 
-    form.mobile = askDetail(bank, "Step 4 of 7 - Mobile number (like 0300-1234567): ", "mobile");
-    if (form.mobile == "") return cancelOpening();
+    // Like a real bank, make sure the mobile number belongs to this person.
+    while (true) {
+        form.mobile = askDetail(bank, "Step 4 of 7 - Mobile number (like 0300-1234567): ", "mobile");
+        if (form.mobile == "") return cancelOpening();
+        string result = otpCheck(form.mobile, "code to confirm this mobile number", "-");
+        if (result == "ok") {
+            showInfo("Mobile number confirmed.\n");
+            break;
+        }
+        if (result == "cancelled") return cancelOpening();
+        showInfo("Let's try again. You can type the same number or a different one.");
+    }
 
     form.accountType = askAccountType();
     if (form.accountType == "") return cancelOpening();
@@ -254,12 +314,60 @@ static void openAccountAndStart(BankData& bank) {
     if (index == -1) {
         return;
     }
+    string previous = "";
+    int wrongTries = 0;
+    completeLogin(bank.accounts[index], previous, wrongTries);   // this is the first login
+    saveOrWarn(bank);
     logActivity("LOGIN_OK new account", bank.accounts[index].username);
     showInfo("\nYou are now logged in. Your balance is Rs 0.00.");
     if (askYesNo("Make your first deposit now?")) {
         cashFlow(bank, index, true);
     }
     customerMenu(bank, index);
+}
+
+// Shown right after a login, so people notice if someone else used their account.
+static void showLoginSummary(const Account& me, const string& previousLogin, int wrongTries) {
+    printTitle("Welcome back, " + me.fullName);
+    if (previousLogin == "") {
+        showInfo("This is your first login.");
+    } else {
+        showInfo("Your last login: " + previousLogin);
+    }
+    if (wrongTries > 0) {
+        showError(to_string(wrongTries) + (wrongTries == 1 ? " failed login attempt" : " failed login attempts") +
+                  " since your last login.");
+        showInfo("If that was not you, change your password, or choose 'Block my account' in the menu.");
+    } else if (me.role == "customer") {
+        showInfo("Not you last time? Choose 'Block my account' in the menu.");
+    }
+}
+
+// Step 2 of a customer login. Returns true when the code was right.
+static bool secondStep(BankData& bank, int index) {
+    Account& me = bank.accounts[index];
+    if (me.mobile == "") {
+        // Only accounts from the first version have no mobile number.
+        showError("No mobile number on file, so no code can be sent. Please ask a bank officer to add one.");
+        logActivity("OTP_SKIPPED_NO_MOBILE", me.username);
+        return true;
+    }
+    showInfo("Password correct. We sent a one-time code to your mobile number.");
+    string result = otpCheck(me.mobile, "login code", me.username);
+    if (result == "ok") {
+        return true;
+    }
+    // A cancelled or failed code counts like a wrong password, so someone who knows
+    // the password but not the phone cannot keep trying for free.
+    showInfo("Login stopped. Nothing was changed.");
+    string event = "";
+    string lockMessage = failSecondStep(me, event);
+    saveOrWarn(bank);
+    logActivity(event, me.username);
+    if (lockMessage != "") {
+        showError(lockMessage);
+    }
+    return false;
 }
 
 static void loginFlow(BankData& bank) {
@@ -275,7 +383,18 @@ static void loginFlow(BankData& bank) {
         logActivity(event, username);
 
         if (problem == "") {
-            if (bank.accounts[index].role == "admin") {
+            Account& me = bank.accounts[index];
+            if (me.role == "customer" && !secondStep(bank, index)) {
+                return;
+            }
+            string previous = "";
+            int wrongTries = 0;
+            completeLogin(me, previous, wrongTries);
+            saveOrWarn(bank);
+            logActivity("LOGIN_OK", me.username);
+            showLoginSummary(me, previous, wrongTries);
+
+            if (me.role == "admin") {
                 adminMenu(bank, index);
             } else {
                 customerMenu(bank, index);
@@ -509,6 +628,24 @@ static void changePinFlow(BankData& bank, int index) {
     showInfo("PIN changed.");
 }
 
+// "Not you?" The customer can lock their own account at once, for example after
+// losing the phone. Returns true when the account was blocked.
+static bool blockFlow(BankData& bank, int index) {
+    printTitle("Block my account");
+    showInfo("Use this if your phone is lost, or if someone else may know your password or PIN.");
+    showInfo("Nothing can be withdrawn or sent until a bank officer checks your CNIC and unblocks it.");
+    if (!askYesNo("Block your account now?")) {
+        showInfo("Nothing changed.");
+        return false;
+    }
+    Account& me = bank.accounts[index];
+    blockAccountByCustomer(me);
+    saveOrWarn(bank);
+    logActivity("BLOCKED_BY_CUSTOMER", me.username);
+    showInfo("Your account is blocked. You have been logged out.");
+    return true;
+}
+
 static void customerMenu(BankData& bank, int index) {
     while (true) {
         const Account& me = bank.accounts[index];
@@ -521,8 +658,11 @@ static void customerMenu(BankData& bank, int index) {
                        "  |  " + formatMoney(me.balance) + status;
         int choice = showMenu(title, {"Account details", "Deposit", "Withdraw", "Transfer money",
                                       "Mini statement", "Change password", "Change transaction PIN",
-                                      "Log out"});
-        if (choice == 8) {
+                                      "Block my account (lost phone or not you)", "Log out"});
+        if (sessionTimedOut(bank, index)) {
+            return;
+        }
+        if (choice == 9) {
             logActivity("LOGOUT", me.username);
             showInfo("Logged out. See you soon.");
             return;
@@ -535,6 +675,12 @@ static void customerMenu(BankData& bank, int index) {
         else if (choice == 5) statementScreen(bank, index);
         else if (choice == 6) changePasswordFlow(bank, index);
         else if (choice == 7) changePinFlow(bank, index);
+        else if (choice == 8 && blockFlow(bank, index)) return;
+
+        if (sessionOver) {
+            sessionOver = false;
+            return;
+        }
         pressEnterToContinue();
     }
 }
@@ -653,6 +799,9 @@ static void adminMenu(BankData& bank, int index) {
         int choice = showMenu("Bank officer: " + bank.accounts[index].fullName,
                               {"View all accounts", "Verify a new customer", "Unlock an account",
                                "Total money in the bank", "Recent activity log", "Log out"});
+        if (sessionTimedOut(bank, index)) {
+            return;
+        }
         if (choice == 6) {
             logActivity("LOGOUT", bank.accounts[index].username);
             showInfo("Logged out.");

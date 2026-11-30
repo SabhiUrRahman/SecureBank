@@ -10,6 +10,7 @@
 
 // Reading input
 std::string readLine(const std::string& prompt);
+long long secondsLastAnswerTook();        // how long the user took to answer the last question
 std::string readPassword(const std::string& prompt);        // shows * for each character
 int readMenuChoice(const std::string& prompt, int lowest, int highest);
 
@@ -26,6 +27,7 @@ void printTitle(const std::string& title);
 int showMenu(const std::string& title, const std::vector<std::string>& options);
 void showInfo(const std::string& message);
 void showError(const std::string& message);
+void showSms(const std::string& mobile, const std::string& message);   // the simulated phone
 void pressEnterToContinue();
 
 #endif

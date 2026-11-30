@@ -2,7 +2,7 @@
 
 A console bank system in C++, written with first-semester tools only: `struct`, functions, loops, `string`, `vector` and file handling. No outside libraries.
 
-It works the way people expect a Pakistani bank to work: you open an account with your CNIC, date of birth and mobile number, a bank officer checks your identity before money can leave the account, and every withdrawal or transfer needs your 4-digit transaction PIN. Every transaction gives a receipt that can be checked later. Along the way it shows the security ideas real banking apps use.
+It works the way people expect a Pakistani bank to work: you open an account with your CNIC, date of birth and a mobile number confirmed by a one-time code, a bank officer checks your identity before money can leave the account, logging in needs your password and a code sent by SMS, and every withdrawal or transfer needs your 4-digit transaction PIN. Every transaction gives a receipt that can be checked later. Along the way it shows the security ideas real banking apps use.
 
 > **Learning project and simulation.** No real money, no real bank, no real personal data. Read [docs/SAFETY.md](docs/SAFETY.md) for the rules this project follows (PECA 2016, the "bank" name rule, SBP licensing) and [docs/PLAN.md](docs/PLAN.md) for how it grows, phase by phase.
 
@@ -13,7 +13,7 @@ Main menu ── Log in ──> wrong details? ──> 1. Try again
     │                                       2. I don't have an account yet: open one
     │                                       3. Back to main menu
     └── Open a new account (7 steps)
-           1 full name  2 CNIC  3 date of birth (18+)  4 mobile number
+           1 full name  2 CNIC  3 date of birth (18+)  4 mobile number (confirmed with a code)
            5 account type (Asaan or Current)  6 username + password  7 transaction PIN
            -> check your details -> accept the terms
            -> account number + IBAN, identity check: pending
@@ -31,6 +31,9 @@ Main menu ── Log in ──> wrong details? ──> 1. Try again
   | Highest balance | Rs 1,000,000 | Rs 1,000,000,000 |
 
   These are our own numbers for the simulation, not any real bank's.
+- **Two-step login:** after the password, a 6-digit one-time code is sent by "SMS" (drawn on screen as a simulated phone). It works once, for 2 minutes, with 3 tries. A failed or cancelled code counts like a wrong password.
+- **Last login:** every login shows when you last logged in and how many failed attempts happened since then. If it was not you, **Block my account** locks it at once until an officer checks your CNIC.
+- **Automatic logout:** after 5 minutes without an answer, the session ends and nothing is moved.
 - **Transaction PIN:** money leaves the account only after the 4-digit PIN. Three wrong PINs in a row lock the account.
 - **A typo never throws you back to the menu.** A wrong CNIC, date, mobile number, amount or account number is asked again, with an example of the right format. Typing `0` cancels.
 - **Money never moves without a check.** A transfer shows the receiver's masked name ("Is this the right person?"), checks the amount against your balance and limit, asks "Send Rs 1,500.00 to \*\*0003?", and then asks for your PIN.
@@ -55,7 +58,12 @@ A full sample session (made-up people) is in [docs/sample-session.txt](docs/samp
 | Random salt per user, new salt on every change | `security.cpp`, `auth.cpp` | Same password, different hash: one cracked hash does not reveal others |
 | Password rules; PIN rules (no `1111`, no `1234`/`4321`) | `security.cpp` | Blocks the easiest guesses |
 | Same message for "no such user" and "wrong password", and the same work for both | `auth.cpp` | An attacker cannot find out which usernames exist; people without an account are still guided to open one |
-| Lock after 3 wrong passwords or 3 wrong PINs | `auth.cpp` | Stops guessing; only an officer can unlock |
+| Two-step login: password, then a one-time code that works once, for 2 minutes, with 3 tries | `auth.cpp`, `screens.cpp` | A stolen password alone is not enough |
+| The mobile number is confirmed with a code when the account opens | `screens.cpp` | Codes go to a phone that really belongs to the customer |
+| Codes are never written to a file or the log | `screens.cpp`, `types.h` | Reading the log does not reveal a working code |
+| Last login and failed attempts shown on every login, plus "Block my account" | `auth.cpp`, `screens.cpp` | People notice when someone else used their account, and can stop it |
+| Logout after 5 minutes without an answer | `ui.cpp`, `screens.cpp` | An unattended screen cannot be used to move money |
+| Lock after 3 wrong passwords, 3 failed codes or 3 wrong PINs | `auth.cpp` | Stops guessing; only an officer can unlock |
 | One check function per action (`checkWithdraw`, `checkTransfer`, ...) used by the screen *and* by the action | `bank.cpp` | The screen can warn early, and no rule can be skipped |
 | Limits per account type | `bank.cpp` | Limits the damage of a stolen session |
 | Money stored as whole paisa (`long long`), never `double` | `types.h`, `utils.cpp` | No rounding errors |
@@ -83,9 +91,10 @@ In Solution Explorer, right-click **SecureBank.Tests** > **Set as Startup Projec
 
 Every push runs [`.github/workflows/build.yml`](.github/workflows/build.yml) on Windows:
 1. builds the Release version (any compiler warning fails the build),
-2. runs the 124 tests,
-3. plays a full scripted session from [`tests/demo/`](tests/demo) and checks 35 lines of its output: a log-in with no account that leads to opening one; a real-looking CNIC, a short CNIC, 31 February, an under-18 date, a bad mobile number and a weak PIN, each refused and asked again; money out blocked while the identity check is pending; a second customer with a CNIC that is already used; the officer verifying both customers; a withdrawal over the limit, a wrong PIN, then a correct withdrawal; a transfer to yourself, one larger than the balance, then a correct one; a PIN change; 3 wrong passwords that lock an account; a receipt check; the officer unlocking the account; and the Asaan account's lower limit,
-4. edits the amount on a receipt and checks that SecureBank catches it.
+2. runs the 140 tests,
+3. builds a separate **demo version** in which every one-time code is `123456`, because a script cannot read a random code from a phone (the normal build never has this, and the demo version says so on its start screen),
+4. plays a full scripted session from [`tests/demo/`](tests/demo) and checks 45 lines of its output: a log-in with no account that leads to opening one; a real-looking CNIC, a short CNIC, 31 February, an under-18 date, a bad mobile number, a wrong one-time code and a weak PIN, each refused and asked again; money out blocked while the identity check is pending; a second customer with a CNIC that is already used; the officer verifying both customers; a withdrawal over the limit, a wrong PIN, then a correct withdrawal; a transfer to yourself, one larger than the balance, then a correct one; a PIN change; a login that shows the last login and 1 failed attempt; 3 wrong passwords that lock an account; a receipt check; the officer unlocking the account; the Asaan account's lower limit; and a customer blocking their own account,
+5. edits the amount on a receipt and checks that SecureBank catches it.
 
 The demo output and receipts are kept as a download on each run.
 
@@ -101,15 +110,16 @@ src/
   types.h                 Account, Transaction, AccountForm, Limits and BankData structs
   screens.cpp / .h        every screen: opening an account, log in, customer and officer menus
   ui.cpp / .h             reusable keyboard and screen helpers: showMenu, askYesNo, askAmount,
-                          askNumber, askNewPassword, askNewPin
+                          askNumber, askNewPassword, askNewPin, showSms, answer timer
   kyc.cpp / .h            "Know Your Customer" checks: CNIC, mobile, date of birth, IBAN, account types
-  auth.cpp / .h           open an account, log in, lockout, password and PIN, unlock, verify
+  auth.cpp / .h           open an account, two-step login, one-time codes, lockout, password and PIN,
+                          last login, self-block, unlock, verify
   bank.cpp / .h           limits, check functions and money actions: deposit, withdraw, transfer
   receipt.cpp / .h        build, save and verify receipts
-  security.cpp / .h       salt, hashing, username, password and PIN rules
+  security.cpp / .h       salt, hashing, one-time codes, session timeout, username, password and PIN rules
   storage.cpp / .h        read and write the data files, activity log
   utils.cpp / .h          text and number helpers: money format, masking, dates
-tests/tests.cpp           124 checks for the logic files
+tests/tests.cpp           140 checks for the logic files
 tests/demo/               keyboard input for the scripted demo
 docs/                     PLAN.md, SAFETY.md, sample-session.txt
 .github/workflows/        the automatic build, tests and demo
@@ -126,14 +136,16 @@ To rename the bank, change `BANK_NAME` in `src/config.h`.
 - **The password hash is a learning version.** It uses FNV-1a, a simple hash, so the code stays readable. Real systems use Argon2id or bcrypt from a tested library.
 - **Hashing cannot protect a 4-digit PIN on its own:** there are only 10,000 PINs, so anyone with the data file could try them all. The PIN is protected by the lock after 3 wrong tries, which is also how real banks do it.
 - **The salt comes from `rand()`**, which is predictable. Real systems use a cryptographic random source.
+- **SMS is simulated.** The code appears in a phone-style box on the same screen. A real bank sends it to the phone, and only the person holding that phone can read it.
+- **Session timeout works between answers.** A console program cannot interrupt someone who is typing, so the 5 minutes are measured when the next answer arrives; the late answer is ignored and the session ends.
 - **The identity check is simulated.** A real bank checks the CNIC with NADRA (biometrics or Verisys); here an officer confirms it on screen.
 - **The data files are not encrypted.** Anyone with access to the computer can read balances and details (not passwords or PINs).
 - **One user at a time.** Two copies of the program running together could overwrite each other's changes.
-- **The officer account does not lock**, so it can never be locked out. A real bank would protect it with a second factor (OTP) instead.
+- **The officer account does not lock and has no one-time code**, so it can never be locked out. A real bank would protect staff with a hardware token instead.
 
 ## Next steps
 
-See [docs/PLAN.md](docs/PLAN.md). Next is phase 3, login security: a one-time code (OTP) in an in-app SMS inbox, automatic logout when idle, and the last login time on every login.
+See [docs/PLAN.md](docs/PLAN.md). Next is phase 4: saved payees (beneficiaries) added with a one-time code, daily limits (lowering at once, raising after 2 hours), and an alert for every login, transaction and setting change.
 
 ## License
 

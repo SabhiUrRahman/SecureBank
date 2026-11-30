@@ -116,3 +116,23 @@ string checkPinRules(const string& pin) {
     }
     return "";
 }
+
+// A one-time code (OTP) for logins and for checking a mobile number.
+string makeOtp() {
+#ifdef SECUREBANK_DEMO_BUILD
+    // Only in the special build used by the automated demo on GitHub, so the
+    // scripted keyboard input knows the code. Never defined in a normal build.
+    return "123456";
+#else
+    // rand() is fine for a class project. Real codes need a cryptographic random source.
+    string code = "";
+    for (int i = 0; i < 6; i++) {
+        code += (char)('0' + rand() % 10);
+    }
+    return code;
+#endif
+}
+
+bool isSessionExpired(long long secondsWaited) {
+    return secondsWaited > SESSION_TIMEOUT_SECONDS;
+}

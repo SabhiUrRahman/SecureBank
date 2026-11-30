@@ -12,10 +12,28 @@
 std::string createAccount(std::vector<Account>& accounts, const AccountForm& form,
                           const std::string& role, int& newIndex);
 
-// On success 'index' is the logged-in account. 'event' says what to log:
-// LOGIN_OK, LOGIN_FAILED, ACCOUNT_LOCKED or LOGIN_WHILE_LOCKED.
+// Logging in has two steps for customers: the password, then a one-time code.
+//
+// Step 1. On success 'index' is the account and 'event' is PASSWORD_OK; the login
+// is not finished yet. Otherwise 'event' is LOGIN_FAILED, ACCOUNT_LOCKED or LOGIN_WHILE_LOCKED.
 std::string login(std::vector<Account>& accounts, const std::string& username,
                   const std::string& password, int& index, std::string& event);
+
+// Step 2. Checks a typed code. Returns "" when it is right; otherwise a message,
+// and otp.triesLeft becomes 0 once the code has expired or was wrong 3 times.
+std::string checkOtpCode(OtpState& otp, const std::string& typed, long long now);
+
+// A failed second step counts like a wrong password (3 in a row lock the account).
+// Returns the lock message, or "" if the account is still open. 'event' is
+// OTP_FAILED or ACCOUNT_LOCKED.
+std::string failSecondStep(Account& account, std::string& event);
+
+// Finishes a login: remembers when it happened and resets the wrong-try counter.
+// 'previousLogin' and 'wrongTries' are what to show the customer.
+void completeLogin(Account& account, std::string& previousLogin, int& wrongTries);
+
+// "Not you?" The customer locks their own account; only an officer can open it again.
+std::string blockAccountByCustomer(Account& account);
 
 std::string changePassword(Account& account, const std::string& oldPassword,
                            const std::string& newPassword);

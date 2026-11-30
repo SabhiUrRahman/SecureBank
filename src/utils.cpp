@@ -232,3 +232,27 @@ bool isSafeText(const string& text, int maxLength) {
     }
     return true;
 }
+
+// Splits text into lines of at most 'width' characters, breaking between words.
+vector<string> wrapText(const string& text, int width) {
+    vector<string> lines;
+    vector<string> words = splitLine(text, ' ');
+    string line = "";
+    for (size_t i = 0; i < words.size(); i++) {
+        if (words[i].empty()) {
+            continue;
+        }
+        if (line.empty()) {
+            line = words[i];
+        } else if ((int)(line.size() + 1 + words[i].size()) <= width) {
+            line += " " + words[i];
+        } else {
+            lines.push_back(line);
+            line = words[i];
+        }
+    }
+    if (!line.empty()) {
+        lines.push_back(line);
+    }
+    return lines;
+}

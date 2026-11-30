@@ -34,14 +34,24 @@ jobs:
       - name: Run the tests
         run: .\bin\Release\SecureBank.Tests.exe
 
-      - name: Run the full demo (opening like a bank, identity check, PIN, money, lockout, receipts)
+      # The scripted demo cannot read a random one-time code from a phone, so it runs a
+      # separate demo build where every code is 123456. The normal build never has this.
+      - name: Build the demo version (fixed one-time code 123456)
         shell: pwsh
         run: |
-          cmd /c "bin\Release\SecureBank.exe < tests\demo\full-demo-input.txt > demo-output.txt"
+          $env:CL = "/DSECUREBANK_DEMO_BUILD"
+          msbuild SecureBank.vcxproj /p:Configuration=Release /p:Platform=x64 /p:PlatformToolset=${{ steps.toolset.outputs.name }} "/p:OutDir=$PWD\bin\Demo\" "/p:IntDir=$PWD\obj\Demo\" /warnaserror
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Run the full demo (opening like a bank, OTP, identity check, PIN, money, lockout, receipts)
+        shell: pwsh
+        run: |
+          cmd /c "bin\Demo\SecureBank.exe < tests\demo\full-demo-input.txt > demo-output.txt"
           Get-Content demo-output.txt
           $out = Get-Content demo-output.txt -Raw
           $expected = @(
             "Simulation for learning. Not a real bank.",
+            "DEMO BUILD for automated tests",
             "Admin account created.",
             "Tip: new here? Choose 1 to open your account first.",
             "Wrong username or password.",
@@ -51,6 +61,9 @@ jobs:
             "Please enter a real date as DD-MM-YYYY",
             "You must be 18 or older to open this account.",
             "A mobile number has 11 digits",
+            "SMS to ****-***4567 (simulated phone)",
+            "Wrong code. 2 tries left.",
+            "Mobile number confirmed.",
             "Do not use digits in a row",
             "Your account is open. Your account number is 100002.",
             "DEMO 0000 0000 0010 0002",
@@ -61,8 +74,13 @@ jobs:
             "Withdrawals and transfers open after a bank officer verifies your CNIC.",
             "An account with this CNIC already exists.",
             "Your account is open. Your account number is 100003.",
+            "This is your first login.",
             "Account 100002 is verified.",
             "Account 100003 is verified.",
+            "Password correct. We sent a one-time code to your mobile number.",
+            "your login code is 123456",
+            "Your last login: ",
+            "1 failed login attempt since your last login.",
             "One withdrawal can be at most Rs 50,000.00.",
             "Wrong PIN. 2 tries left before the account locks.",
             "Receipt saved: receipts/receipt_000002.txt",
@@ -75,19 +93,20 @@ jobs:
             "VALID: receipts/receipt_000003.txt matches the bank's records.",
             "Account 100003 is unlocked.",
             "Total of all balances: Rs 3,999.50",
-            "One withdrawal can be at most Rs 25,000.00."
+            "One withdrawal can be at most Rs 25,000.00.",
+            "Your account is blocked. You have been logged out."
           )
           foreach ($line in $expected) {
             if (-not $out.Contains($line)) { throw "Missing in demo output: $line" }
           }
-          "All demo checks passed."
+          "All $($expected.Count) demo checks passed."
 
       - name: Edit a receipt and check that the change is caught
         shell: pwsh
         run: |
           $file = "receipts\receipt_000003.txt"
           (Get-Content $file) -replace 'Rs 1,500\.00', 'Rs 9,500.00' | Set-Content $file
-          cmd /c "bin\Release\SecureBank.exe < tests\demo\verify-input.txt > verify-output.txt"
+          cmd /c "bin\Demo\SecureBank.exe < tests\demo\verify-input.txt > verify-output.txt"
           Get-Content verify-output.txt
           $out = Get-Content verify-output.txt -Raw
           if (-not $out.Contains("NOT VALID: Amount was changed")) { throw "The edited receipt was not caught." }

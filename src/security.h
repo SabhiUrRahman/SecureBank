@@ -5,6 +5,12 @@
 
 const int MAX_FAILED_LOGINS = 3;   // wrong passwords before an account locks
 const int MAX_FAILED_PINS = 3;     // wrong transaction PINs before an account locks
+const int OTP_VALID_SECONDS = 120; // a one-time code works for 2 minutes
+const int MAX_OTP_TRIES = 3;       // wrong codes before the login has to start again
+const int SESSION_TIMEOUT_SECONDS = 300;  // log out after 5 minutes without an answer
+
+std::string makeOtp();                    // 6 random digits
+bool isSessionExpired(long long secondsWaited);
 const int HASH_ROUNDS = 100000;    // more rounds = slower password guessing
 
 std::string makeSalt();

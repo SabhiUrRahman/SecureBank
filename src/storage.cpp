@@ -53,12 +53,12 @@ int loadAccounts(vector<Account>& accounts) {
         if (line.empty()) {
             continue;
         }
-        // 18 fields since phase 2. Files from phase 1 have 10 fields; they still load,
-        // with the new customer details left empty.
+        // 19 fields since phase 3 (18 in phase 2, 10 in phase 1). Older lines still
+        // load, with the newer details left empty.
         vector<string> f = splitLine(line, '|');
         bool oldFormat = (f.size() == 10);
         long long number = 0, failed = 0, locked = 0, balance = 0, failedPins = 0, verified = 1;
-        if ((f.size() != 10 && f.size() != 18) || !toNumber(f[0], number) || !toNumber(f[6], failed) ||
+        if ((f.size() != 10 && f.size() != 18 && f.size() != 19) || !toNumber(f[0], number) || !toNumber(f[6], failed) ||
             !toNumber(f[7], locked) || !toNumber(f[8], balance)) {
             damaged++;
             continue;
@@ -86,6 +86,7 @@ int loadAccounts(vector<Account>& accounts) {
         a.pinHash = oldFormat ? "" : f[15];    // empty: the customer sets a PIN on first use
         a.failedPins = (int)failedPins;
         a.verified = (verified == 1);
+        a.lastLogin = (f.size() == 19) ? f[18] : "";
         accounts.push_back(a);
     }
     return damaged;
@@ -138,7 +139,7 @@ bool saveAccounts(const vector<Account>& accounts) {
              << a.balance << '|' << a.createdAt << '|'
              << a.cnic << '|' << a.dateOfBirth << '|' << a.mobile << '|'
              << a.accountType << '|' << a.pinSalt << '|' << a.pinHash << '|'
-             << a.failedPins << '|' << (a.verified ? 1 : 0) << '\n';
+             << a.failedPins << '|' << (a.verified ? 1 : 0) << '|' << a.lastLogin << '\n';
     }
     return file.good();
 }

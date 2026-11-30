@@ -25,5 +25,6 @@ std::string maskAccount(int accountNumber);                // 100002 -> "**0002"
 std::string maskName(const std::string& fullName);         // "Ali Khan" -> "A** K***"
 std::string padNumber(int number, int width);              // (12, 6) -> "000012"
 bool isSafeText(const std::string& text, int maxLength);
+std::vector<std::string> wrapText(const std::string& text, int width);   // splits text into lines
 
 #endif

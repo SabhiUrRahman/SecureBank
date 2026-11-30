@@ -23,7 +23,8 @@ SecureBank is a **learning project**: a console program that simulates a bank on
    - **IBANs use the bank code `DEMO`**, which no real bank uses, so a SecureBank IBAN can never be mistaken for a real account.
 5. **Not online.** It stays a console program and source code. It is not hosted as a website or app that strangers could use or confuse with a real bank.
 6. **Test only what you own.** Security tests run on this program and our own copies of it, never on a real bank, website or someone else's system.
-7. **Honest labels.** Anything simulated (NADRA check, SMS, OTP delivery, other banks) is labelled as simulated in the code, the screens and the README.
+7. **One-time codes stay secret.** Codes are never written to a file or the activity log. The fixed code `123456` exists only in the separate demo build used by the automated test on GitHub; that build says so on its start screen, and the normal build always makes random codes.
+8. **Honest labels.** Anything simulated (NADRA check, SMS, OTP delivery, other banks) is labelled as simulated in the code, the screens and the README.
 
 ## Sources
 
