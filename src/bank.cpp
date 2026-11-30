@@ -141,14 +141,22 @@ int findTransaction(const vector<Transaction>& transactions, int id) {
     return -1;
 }
 
-int nextAccountNumber(const vector<Account>& accounts) {
-    int highest = 100000;
+// Customers get account numbers from 100001; staff get staff numbers from 900001,
+// like real banks keep employee IDs apart from customer accounts.
+int nextAccountNumber(const vector<Account>& accounts, const string& role) {
+    bool staff = (role != "customer");
+    int highest = staff ? 900000 : 100000;
     for (size_t i = 0; i < accounts.size(); i++) {
-        if (accounts[i].accountNumber > highest) {
+        bool otherIsStaff = (accounts[i].role != "customer");
+        if (otherIsStaff == staff && accounts[i].accountNumber > highest) {
             highest = accounts[i].accountNumber;
         }
     }
-    return highest + 1;
+    int number = highest + 1;
+    while (findAccountByNumber(accounts, number) != -1) {
+        number++;                // never reuse a number, even from older data files
+    }
+    return number;
 }
 
 int nextTransactionId(const vector<Transaction>& transactions) {

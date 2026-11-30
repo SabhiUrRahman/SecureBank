@@ -550,12 +550,16 @@ void testHoldsAndMakerChecker() {
     BankData bank;
     int ali = addCustomer(bank.accounts, "ali_k", "Ali Khan", "garden42x");
     int sara = addCustomer(bank.accounts, "sara_m", "Sara Malik", "river77yy");
-    addStaff(bank.accounts, "officer1", "Bank Officer", "officer2024x", "officer");
-    addStaff(bank.accounts, "manager1", "Branch Manager", "manager2024x", "manager");
+    int officer = addStaff(bank.accounts, "officer1", "Bank Officer", "officer2024x", "officer");
+    int manager = addStaff(bank.accounts, "manager1", "Branch Manager", "manager2024x", "manager");
     int aliNumber = bank.accounts[ali].accountNumber;
     int saraNumber = bank.accounts[sara].accountNumber;
     check(hasRole(bank.accounts, "officer") && hasRole(bank.accounts, "manager") &&
           !isStaff(bank.accounts[ali]), "officer and manager roles");
+    check(aliNumber == 100001 && saraNumber == 100002 && bank.accounts[officer].accountNumber == 900001 &&
+          bank.accounts[manager].accountNumber == 900002, "customers number from 100001, staff from 900001");
+    int third = addCustomer(bank.accounts, "zara_q", "Zara Qureshi", "lantern55x");
+    check(bank.accounts[third].accountNumber == 100003, "staff numbers do not use up customer numbers");
 
     Transaction made;
     deposit(bank.accounts, bank.transactions, ali, 2000000, made);            // Rs 20,000

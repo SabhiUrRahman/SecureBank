@@ -17,7 +17,7 @@ int findAccountByNumber(const std::vector<Account>& accounts, int accountNumber)
 int findAccountByUsername(const std::vector<Account>& accounts, const std::string& username);
 int findAccountByCnic(const std::vector<Account>& accounts, const std::string& cnic);
 int findTransaction(const std::vector<Transaction>& transactions, int id);
-int nextAccountNumber(const std::vector<Account>& accounts);
+int nextAccountNumber(const std::vector<Account>& accounts, const std::string& role);
 int nextTransactionId(const std::vector<Transaction>& transactions);
 bool hasCustomers(const std::vector<Account>& accounts);
 

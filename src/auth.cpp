@@ -58,7 +58,7 @@ string createAccount(vector<Account>& accounts, const AccountForm& form,
     if (problem != "") return problem;
 
     Account a;
-    a.accountNumber = nextAccountNumber(accounts);
+    a.accountNumber = nextAccountNumber(accounts, role);
     a.username = form.username;
     a.fullName = form.fullName;
     a.salt = makeSalt();
