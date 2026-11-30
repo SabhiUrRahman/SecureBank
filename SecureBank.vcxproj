@@ -84,6 +84,8 @@
     <ClCompile Include="src\review.cpp" />
     <ClCompile Include="src\screens.cpp" />
     <ClCompile Include="src\security.cpp" />
+    <ClCompile Include="src\sha256.cpp" />
+    <ClCompile Include="src\statement.cpp" />
     <ClCompile Include="src\storage.cpp" />
     <ClCompile Include="src\ui.cpp" />
     <ClCompile Include="src\utils.cpp" />
@@ -101,6 +103,8 @@
     <ClInclude Include="src\review.h" />
     <ClInclude Include="src\screens.h" />
     <ClInclude Include="src\security.h" />
+    <ClInclude Include="src\sha256.h" />
+    <ClInclude Include="src\statement.h" />
     <ClInclude Include="src\storage.h" />
     <ClInclude Include="src\types.h" />
     <ClInclude Include="src\ui.h" />

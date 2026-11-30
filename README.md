@@ -41,6 +41,7 @@ Main menu ── Log in ──> wrong details? ──> 1. Try again
 - **Settings and security** groups the daily limit, password, PIN and "Block my account" in one place.
 - **New device, 2-hour cooling-off:** logging in on a different phone sends an alert, and no money can leave the account for 2 hours (the same idea SBP asks banks to use). The main menu has **Switch to another phone (simulation)** to try it.
 - **Fraud hold:** a transfer that matches a fraud rule is not sent at once. Rules: Rs 10,000 or more to a payee added in the last 24 hours, Rs 50,000 or more to anyone, or any transfer within 2 hours of a password change. The amount is set aside ("on hold"), the customer gets an alert, an officer calls the customer, and a manager makes the final decision.
+- **Statements:** a mini statement of the last 10 transactions, or a statement for any dates (opening balance, every transaction, money in, money out, closing balance), which can be saved as a file in `statements/`.
 - **Help and complaints:** report a problem (wrong transaction, money taken without permission, login problem, something else) and get a ticket number; the officer's reply arrives in the complaint list and as an alert.
 - **Block an account (lost phone)** from the main menu, without logging in: username, CNIC and date of birth. The answer is the same whether or not they match, so it cannot be used to find out who has an account.
 - **A typo never throws you back to the menu.** A wrong CNIC, date, mobile number, amount or account number is asked again, with an example of the right format. Typing `0` cancels.
@@ -65,7 +66,9 @@ A full sample session (made-up people) is in [docs/sample-session.txt](docs/samp
 | One account per CNIC, age 18+, real calendar dates (leap years) | `kyc.cpp`, `auth.cpp` | The same checks a bank does when you open an account |
 | IBAN with real check digits (mod 97), bank code `DEMO` | `kyc.cpp` | A typo in an IBAN is caught; `DEMO` is no real bank's code |
 | Money out blocked until an officer verifies the CNIC | `bank.cpp`, `screens.cpp` | Like Asaan accounts before NADRA verification |
-| Passwords and PINs are never stored, only salted hashes | `security.cpp` | If the data file leaks, the passwords and PINs do not |
+| Passwords and PINs are never stored, only salted SHA-256 hashes, repeated 5,000 times | `security.cpp` | If the data file leaks, the passwords and PINs do not |
+| SHA-256 written from scratch and checked against the official test vectors (FIPS 180-4) | `sha256.cpp`, `tests/tests.cpp` | The hash everything else relies on is proven correct, not assumed |
+| Old (pre-SHA-256) hashes are replaced at the next login or PIN use | `auth.cpp` | Stronger hashing reaches every account without asking anyone to reset |
 | Random salt per user, new salt on every change | `security.cpp`, `auth.cpp` | Same password, different hash: one cracked hash does not reveal others |
 | Password rules; PIN rules (no `1111`, no `1234`/`4321`) | `security.cpp` | Blocks the easiest guesses |
 | Same message for "no such user" and "wrong password", and the same work for both | `auth.cpp` | An attacker cannot find out which usernames exist; people without an account are still guided to open one |
@@ -88,6 +91,7 @@ A full sample session (made-up people) is in [docs/sample-session.txt](docs/samp
 | Strict input checks | `ui.cpp`, `kyc.cpp`, `utils.cpp` | Bad input cannot break or fake a record in the data files |
 | Account numbers, CNIC, mobile numbers and names masked where possible | `utils.cpp`, `receipt.cpp`, `screens.cpp` | Shows only what the user needs |
 | Activity log without passwords or PINs | `storage.cpp` | The officer can see what happened, and the log is safe to read |
+| Sealed activity log: every line carries a SHA-256 of the line before it, and the last seal is kept in a separate file | `storage.cpp` | Editing, adding or removing any line is detected; the staff log screen checks it every time |
 | Receipts are checked against the bank's records, and say `DEMO ONLY - NOT A REAL PAYMENT` | `receipt.cpp`, `config.h` | An edited receipt is caught, and no receipt can pass as a real payment |
 
 ## Run it in Visual Studio
@@ -109,10 +113,10 @@ In Solution Explorer, right-click **SecureBank.Tests** > **Set as Startup Projec
 
 Every push runs [`.github/workflows/build.yml`](.github/workflows/build.yml) on Windows:
 1. builds the Release version (any compiler warning fails the build),
-2. runs the 211 tests,
+2. runs the 241 tests,
 3. builds a separate **demo version** in which every one-time code is `123456`, because a script cannot read a random code from a phone (the normal build never has this, and the demo version says so on its start screen),
-4. plays a full scripted session from [`tests/demo/`](tests/demo) and checks 72 lines of its output: a log-in with no account that leads to opening one; a real-looking CNIC, a short CNIC, 31 February, an under-18 date, a bad mobile number, a wrong one-time code and a weak PIN, each refused and asked again; money out blocked while the identity check is pending; a second customer with a CNIC that is already used; the officer verifying both customers; a withdrawal over the limit, a wrong PIN, then a correct withdrawal; a first transfer that leads to adding a payee (yourself refused, then the right person, a nickname and a code), an amount larger than the balance, then a correct transfer; a payee that is already saved; lowering the daily limit, a PIN change, a limit raise that waits 2 hours, and a withdrawal refused by the daily limit; the alerts inbox; a login that shows the last login and 1 failed attempt; 3 wrong passwords that lock an account; a receipt check; the officer unlocking the account; the Asaan account's lower limit; a Rs 12,000 transfer to the new payee held by the fraud rules, a complaint about it, the officer calling the customer and asking the manager, a locked account the officer asks to unlock, the officer's reply to the complaint, the manager approving the unlock and then releasing the transfer; the receiver's alert for the money; a login on another phone that blocks money out for 2 hours; a customer blocking their own account; and an account blocked from the main menu,
-5. edits the amount on a receipt and checks that SecureBank catches it.
+4. plays a full scripted session from [`tests/demo/`](tests/demo) and checks 76 lines of its output: a log-in with no account that leads to opening one; a real-looking CNIC, a short CNIC, 31 February, an under-18 date, a bad mobile number, a wrong one-time code and a weak PIN, each refused and asked again; money out blocked while the identity check is pending; a second customer with a CNIC that is already used; the officer verifying both customers; a withdrawal over the limit, a wrong PIN, then a correct withdrawal; a first transfer that leads to adding a payee (yourself refused, then the right person, a nickname and a code), an amount larger than the balance, then a correct transfer; a payee that is already saved; a statement from 01-01-2020 to today saved as a file; lowering the daily limit, a PIN change, a limit raise that waits 2 hours, and a withdrawal refused by the daily limit; the alerts inbox; a login that shows the last login and 1 failed attempt; 3 wrong passwords that lock an account; a receipt check; the officer unlocking the account; the Asaan account's lower limit; a Rs 12,000 transfer to the new payee held by the fraud rules, a complaint about it, the officer calling the customer and asking the manager, a locked account the officer asks to unlock, the officer's reply to the complaint, the manager approving the unlock and then releasing the transfer; the receiver's alert for the money; a login on another phone that blocks money out for 2 hours; a customer blocking their own account; and an account blocked from the main menu,
+5. edits the amount on a receipt **and** one line of the activity log, and checks that SecureBank catches both ("NOT VALID: Amount was changed" and "Activity log seal: BROKEN. Line 3 was changed").
 
 The demo output and receipts are kept as a download on each run.
 
@@ -139,17 +143,21 @@ src/
   review.cpp / .h         held transfers and maker-checker approvals
   complaints.cpp / .h     complaints with ticket numbers
   receipt.cpp / .h        build, save and verify receipts
-  security.cpp / .h       salt, hashing, one-time codes, session timeout, username, password and PIN rules
-  storage.cpp / .h        read and write the data files, activity log
+  security.cpp / .h       salt, password hashing, one-time codes, session timeout, username, password and PIN rules
+  sha256.cpp / .h         SHA-256 written from scratch (FIPS 180-4)
+  statement.cpp / .h      statements for a date range
+  storage.cpp / .h        read and write the data files, the sealed activity log
   utils.cpp / .h          text and number helpers: money format, masking, dates
-tests/tests.cpp           211 checks for the logic files
+tests/tests.cpp           241 checks for the logic files
 tests/demo/               keyboard input for the scripted demo
 docs/                     PLAN.md, SAFETY.md, sample-session.txt
 .github/workflows/        the automatic build, tests and demo
 data/                     accounts.txt, transactions.txt, payees.txt, alerts.txt, held_transfers.txt,
-                          approvals.txt, complaints.txt, this_device.txt, activity_log.txt
+                          approvals.txt, complaints.txt, this_device.txt, activity_log.txt,
+                          activity_log_seal.txt
                           (created on first run)
 receipts/                 receipt_000001.txt, receipt_000002.txt, ...
+statements/               saved statements
 ```
 
 The data files are plain text, one record per line, with fields split by `|`. They are ignored by git, so no test data ends up in the repository. Data files from the first version still load; those accounts set a PIN the first time they need one.
@@ -158,7 +166,8 @@ To rename the bank, change `BANK_NAME` in `src/config.h`.
 
 ## Honest limits
 
-- **The password hash is a learning version.** It uses FNV-1a, a simple hash, so the code stays readable. Real systems use Argon2id or bcrypt from a tested library.
+- **The password hashing is a learning version.** SHA-256 is correct and tested, but it is a fast general hash: 5,000 rounds slow guessing down a little, while real systems use a hash made for passwords (Argon2id, bcrypt, or PBKDF2 with hundreds of thousands of rounds) from a tested library.
+- **The log seal protects against editing the file, not against someone who can also rewrite every seal.** That is why the last seal is kept apart; a real bank would keep it on another server or write the log to storage that cannot be changed.
 - **Hashing cannot protect a 4-digit PIN on its own:** there are only 10,000 PINs, so anyone with the data file could try them all. The PIN is protected by the lock after 3 wrong tries, which is also how real banks do it.
 - **The salt comes from `rand()`**, which is predictable. Real systems use a cryptographic random source.
 - **SMS is simulated.** The code appears in a phone-style box on the same screen. A real bank sends it to the phone, and only the person holding that phone can read it.
@@ -172,7 +181,7 @@ To rename the bank, change `BANK_NAME` in `src/config.h`.
 
 ## Next steps
 
-See [docs/PLAN.md](docs/PLAN.md). Next is phase 6, stronger proof: SHA-256 written from scratch and checked against official test vectors, an activity log where every line carries a hash of the line before it (so an edited old line is detected), and statements for a date range.
+All six phases of [docs/PLAN.md](docs/PLAN.md) are done. Ideas for later: signed receipts that anyone can check without the bank's files, a password-reset flow from the registered device, interest on savings, and a version with deliberate bugs plus write-ups of each attack and fix.
 
 ## License
 

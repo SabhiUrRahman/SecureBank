@@ -95,6 +95,9 @@ jobs:
             "Send Rs 1,500.00 to Sara (**0002)?",
             "Receipt saved: receipts/receipt_000003.txt",
             "Receipt saved: receipts/receipt_000005.txt",
+            "ACCOUNT STATEMENT",
+            "Opening balance : Rs 0.00",
+            "Statement saved: statements/statement_100001_2020-01-01_",
             "Send Rs 12,000.00 to Sara (**0002)?",
             "This transfer is on hold for a security check. Nothing has been sent yet.",
             "Reason: New payee (added in the last 24 hours) and Rs 10,000.00 or more.",
@@ -107,6 +110,7 @@ jobs:
             "* = new",
             "This account is now locked.",
             "VALID: receipts/receipt_000003.txt matches the bank's records.",
+            "Activity log seal: OK (",
             "Sent to the manager for approval (request 0001).",
             "Unlock request sent to the manager (request 0002).",
             "Reply sent and complaint 000001 closed.",
@@ -128,17 +132,21 @@ jobs:
           }
           "All $($expected.Count) demo checks passed."
 
-      - name: Edit a receipt and check that the change is caught
+      - name: Edit a receipt and a log line, and check that both changes are caught
         shell: pwsh
         run: |
           $file = "receipts\receipt_000003.txt"
           (Get-Content $file) -replace 'Rs 1,500\.00', 'Rs 9,500.00' | Set-Content $file
+          $log = Get-Content data\activity_log.txt
+          $log[2] = $log[2] -replace 'LOGIN_FAILED', 'LOGIN_OK'
+          Set-Content data\activity_log.txt $log
           cmd /c "bin\Demo\SecureBank.exe < tests\demo\verify-input.txt > verify-output.txt"
           Get-Content verify-output.txt
           $out = Get-Content verify-output.txt -Raw
           if (-not $out.Contains("NOT VALID: Amount was changed")) { throw "The edited receipt was not caught." }
           if (-not $out.Contains("VALID: receipts/receipt_000002.txt")) { throw "A real receipt was not accepted." }
-          "The edited receipt was caught."
+          if (-not $out.Contains("Activity log seal: BROKEN. Line 3 was changed")) { throw "The edited log line was not caught." }
+          "The edited receipt and the edited log line were both caught."
 
       - name: Keep the demo output
         if: always()
@@ -149,4 +157,5 @@ jobs:
             demo-output.txt
             verify-output.txt
             receipts/*.txt
+            statements/*.txt
           if-no-files-found: ignore

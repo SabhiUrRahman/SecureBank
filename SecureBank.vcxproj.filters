@@ -23,6 +23,8 @@
     <ClCompile Include="src\review.cpp"><Filter>Source Files</Filter></ClCompile>
     <ClCompile Include="src\screens.cpp"><Filter>Source Files</Filter></ClCompile>
     <ClCompile Include="src\security.cpp"><Filter>Source Files</Filter></ClCompile>
+    <ClCompile Include="src\sha256.cpp"><Filter>Source Files</Filter></ClCompile>
+    <ClCompile Include="src\statement.cpp"><Filter>Source Files</Filter></ClCompile>
     <ClCompile Include="src\storage.cpp"><Filter>Source Files</Filter></ClCompile>
     <ClCompile Include="src\ui.cpp"><Filter>Source Files</Filter></ClCompile>
     <ClCompile Include="src\utils.cpp"><Filter>Source Files</Filter></ClCompile>
@@ -40,6 +42,8 @@
     <ClInclude Include="src\review.h"><Filter>Header Files</Filter></ClInclude>
     <ClInclude Include="src\screens.h"><Filter>Header Files</Filter></ClInclude>
     <ClInclude Include="src\security.h"><Filter>Header Files</Filter></ClInclude>
+    <ClInclude Include="src\sha256.h"><Filter>Header Files</Filter></ClInclude>
+    <ClInclude Include="src\statement.h"><Filter>Header Files</Filter></ClInclude>
     <ClInclude Include="src\storage.h"><Filter>Header Files</Filter></ClInclude>
     <ClInclude Include="src\types.h"><Filter>Header Files</Filter></ClInclude>
     <ClInclude Include="src\ui.h"><Filter>Header Files</Filter></ClInclude>

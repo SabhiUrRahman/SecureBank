@@ -124,6 +124,13 @@ string login(vector<Account>& accounts, const string& username,
         return wrongDetails;
     }
 
+    // An old (pre-SHA-256) hash is replaced now, while the password is known.
+    // Real systems upgrade hashes the same way, one login at a time.
+    if (needsRehash(account.passwordHash)) {
+        account.salt = makeSalt();
+        account.passwordHash = hashPassword(password, account.salt);
+    }
+
     // The counter is reset only when the whole login (with the code) succeeds.
     index = found;
     event = "PASSWORD_OK";
@@ -208,6 +215,10 @@ string checkPin(Account& account, const string& pin, string& event) {
     }
     if (passwordMatches(pin, account.pinSalt, account.pinHash)) {
         account.failedPins = 0;
+        if (needsRehash(account.pinHash)) {           // upgrade an old PIN hash
+            account.pinSalt = makeSalt();
+            account.pinHash = hashPassword(pin, account.pinSalt);
+        }
         event = "PIN_OK";
         return "";
     }

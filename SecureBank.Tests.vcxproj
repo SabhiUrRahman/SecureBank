@@ -83,6 +83,8 @@
     <ClCompile Include="src\receipt.cpp" />
     <ClCompile Include="src\review.cpp" />
     <ClCompile Include="src\security.cpp" />
+    <ClCompile Include="src\sha256.cpp" />
+    <ClCompile Include="src\statement.cpp" />
     <ClCompile Include="src\storage.cpp" />
     <ClCompile Include="src\utils.cpp" />
   </ItemGroup>

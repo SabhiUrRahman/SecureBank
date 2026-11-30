@@ -13,6 +13,7 @@
 #include "fraud.h"
 #include "review.h"
 #include "complaints.h"
+#include "statement.h"
 
 #include <iostream>
 #include <iomanip>
@@ -884,6 +885,61 @@ static void statementScreen(const BankData& bank, int index) {
     showInfo("\nCurrent balance: " + formatMoney(bank.accounts[index].balance));
 }
 
+// A statement for any period, like the ones banks send, and saved as a file if wanted.
+static void dateStatementFlow(BankData& bank, int index) {
+    printTitle("Statement for dates");
+    string today = currentDateTime().substr(0, 10);
+    string fromDay = "";
+    while (true) {
+        string text = readLine("From date (DD-MM-YYYY, 0 to cancel): ");
+        if (text == "0") return;
+        fromDay = dayFromDate(text);
+        if (fromDay != "" && fromDay <= today) break;
+        showError(fromDay == "" ? "Please enter a real date as DD-MM-YYYY." : "The start date cannot be in the future.");
+    }
+    string toDay = "";
+    while (true) {
+        string text = readLine("To date (DD-MM-YYYY, press Enter for today): ");
+        if (text == "0") return;
+        toDay = (text == "") ? today : dayFromDate(text);
+        if (toDay == "") {
+            showError("Please enter a real date as DD-MM-YYYY.");
+        } else if (toDay < fromDay) {
+            showError("The end date must be on or after the start date.");
+        } else if (toDay > today) {
+            showError("The end date cannot be in the future.");
+        } else {
+            break;
+        }
+    }
+
+    const Account& me = bank.accounts[index];
+    string statement = buildStatement(me, bank.transactions, fromDay, toDay);
+    cout << "\n" << statement;
+    if (askYesNo("Save this statement as a file?")) {
+        string fileName = statementFileName(me.accountNumber, fromDay, toDay);
+        if (saveReceipt(fileName, statement)) {      // saving text to a file works the same way
+            showInfo("Statement saved: " + fileName);
+            logActivity("STATEMENT_SAVED", me.username);
+        } else {
+            showError("The statement file could not be saved.");
+        }
+    }
+}
+
+static void statementsMenu(BankData& bank, int index) {
+    while (true) {
+        int choice = showMenu("Statements", {"Mini statement (last 10)", "Statement for dates", "Back"});
+        if (sessionTimedOut(bank, index)) {
+            sessionOver = true;
+            return;
+        }
+        if (choice == 1) statementScreen(bank, index);
+        else if (choice == 2) dateStatementFlow(bank, index);
+        else return;
+    }
+}
+
 static void changePasswordFlow(BankData& bank, int index) {
     printTitle("Change password");
     Account& me = bank.accounts[index];
@@ -1097,7 +1153,7 @@ static void customerMenu(BankData& bank, int index) {
         else if (choice == 3) cashFlow(bank, index, false);
         else if (choice == 4) transferFlow(bank, index);
         else if (choice == 5) payeesScreen(bank, index);
-        else if (choice == 6) statementScreen(bank, index);
+        else if (choice == 6) statementsMenu(bank, index);
         else if (choice == 7) alertsScreen(bank, index);
         else if (choice == 8) helpMenu(bank, index);
         else if (choice == 9 && settingsMenu(bank, index)) return;
@@ -1353,8 +1409,20 @@ static void complaintsDeskFlow(BankData& bank, int staffIndex) {
     }
 }
 
+// Shows the newest log lines, after checking every seal in the whole log.
 static void activityScreen() {
     printTitle("Recent activity (last 15)");
+    int sealed = 0;
+    int older = 0;
+    string problem = checkActivityLog(sealed, older);
+    if (problem == "") {
+        showInfo("Activity log seal: OK (" + to_string(sealed) + " sealed lines" +
+                 (older > 0 ? ", " + to_string(older) + " older lines without seals" : string("")) + ").");
+    } else {
+        showError("Activity log seal: BROKEN. " + problem);
+        showError("Someone changed the log file. Keep a copy and report it to the branch manager.");
+        logActivity("LOG_SEAL_BROKEN", "-");
+    }
     vector<string> lines = lastActivityLines(15);
     for (size_t i = 0; i < lines.size(); i++) {
         showInfo(lines[i]);

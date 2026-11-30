@@ -84,7 +84,7 @@ Home screen  <---------------------------+
 
 | # | Security feature | What real banks do | Our version (first-semester C++) |
 |---|---|---|---|
-| 1 | Password storage | Strong one-way hashes | Salted hash, many rounds (done). Later: SHA-256 written from scratch and tested |
+| 1 | Password storage | Strong one-way hashes | Salted SHA-256 written from scratch and checked against the official test vectors, 5,000 rounds; old hashes upgraded at login (done) |
 | 2 | Wrong-password lockout | Lock after a few tries | 3 tries, then locked; only staff can unlock (done) |
 | 3 | No username guessing | Same message for every login failure | Same message and same work for both (done) |
 | 4 | Two-step login (OTP) | SMS or app OTP | 6-digit OTP shown in a simulated phone, valid 2 minutes, 3 tries; also confirms the mobile number at opening (done) |
@@ -101,7 +101,7 @@ Home screen  <---------------------------+
 | 15 | Maker-checker | Two people for sensitive staff actions | Officer starts, manager approves; the maker can never be the checker (done) |
 | 16 | Receipts | Transaction reference you can check | Receipts checked against bank records (done) |
 | 17 | Masking | Partial account numbers and names | Done; CNIC and mobile masked the same way |
-| 18 | Audit log | Records every action | Activity log (done). Later: each line carries a hash of the previous line, so editing an old line is detected |
+| 18 | Audit log | Records every action | Sealed activity log: each line carries a SHA-256 of the previous line, the last seal is kept in a separate file, and the staff log screen checks it (done) |
 | 19 | Input checks | Strict validation | Every input checked before use (done); CNIC, mobile, date and IBAN checks added |
 | 20 | Money accuracy | Exact amounts | Whole paisa, never `double` (done) |
 
@@ -167,7 +167,7 @@ Each phase ends with a build, the tests, the scripted demo on GitHub Actions, an
 | **3. Login security** (done) | OTP inbox, session timeout, last login (the PIN arrived in phase 2) | Wrong OTP 3 times; expired OTP; idle logout |
 | **4. Payees, limits, alerts** (done) | Beneficiaries with OTP, daily limits (lower now, raise after 2 hours), alert for everything | Daily limit reached; new payee alert |
 | **5. Fraud and staff** (done) | Device ID + 2-hour cooling-off, fraud hold, officer and manager roles (maker-checker), self-block, complaints | Transfer held, then approved by two staff |
-| **6. Stronger proof** | SHA-256 from scratch, hash-chained activity log, statement by date range | Official SHA-256 test vectors; edited log line detected |
+| **6. Stronger proof** (done) | SHA-256 from scratch, hash-chained activity log, statement by date range | Official SHA-256 test vectors; edited log line detected |
 
 ---
 

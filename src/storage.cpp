@@ -1,5 +1,6 @@
 #include "storage.h"
 #include "bank.h"
+#include "sha256.h"
 #include "utils.h"
 
 #include <fstream>
@@ -20,7 +21,7 @@ static bool canWriteIn(const string& folder) {
 }
 
 bool foldersAreWritable() {
-    return canWriteIn("data/") && canWriteIn(RECEIPTS_FOLDER);
+    return canWriteIn("data/") && canWriteIn(RECEIPTS_FOLDER) && canWriteIn(STATEMENTS_FOLDER);
 }
 
 // Converts text to a number only when every character is a digit.
@@ -452,27 +453,146 @@ bool saveBank(const BankData& bank) {
            heldSaved && approvalsSaved && complaintsSaved;
 }
 
-void logActivity(const string& event, const string& username) {
-    ofstream file(ACTIVITY_FILE, ios::app);   // ios::app = add to the end
-    if (file.is_open()) {
-        file << currentDateTime() << " | " << event << " | " << username << '\n';
+// ---------- the sealed activity log ----------
+// Every line ends with a seal: the SHA-256 of the seal before it plus this line.
+// Changing or removing any earlier line breaks every seal after it. The last seal
+// and the line count are also kept in a separate file (in a real bank: on another
+// server), so removing lines from the end is caught too.
+
+extern const string FIRST_SEAL = string(64, '0');
+
+string sealOf(const string& previousSeal, const string& content) {
+    return sha256Hex(previousSeal + "\n" + content);
+}
+
+// Splits "date | EVENT | user | seal" into the content and the seal.
+// Lines written before phase 6 have no seal; for them 'seal' is "".
+static void splitSealedLine(const string& line, string& content, string& seal) {
+    content = line;
+    seal = "";
+    size_t at = line.rfind(" | ");
+    if (at == string::npos) {
+        return;
+    }
+    string last = line.substr(at + 3);
+    bool looksLikeSeal = (last.size() == 64);
+    for (size_t i = 0; i < last.size() && looksLikeSeal; i++) {
+        bool hex = (last[i] >= '0' && last[i] <= '9') || (last[i] >= 'a' && last[i] <= 'f');
+        if (!hex) looksLikeSeal = false;
+    }
+    if (looksLikeSeal) {
+        content = line.substr(0, at);
+        seal = last;
     }
 }
 
-vector<string> lastActivityLines(int count) {
-    vector<string> all;
-    ifstream file(ACTIVITY_FILE);
+static vector<string> readLines(const string& fileName) {
+    vector<string> lines;
+    ifstream file(fileName);
     string line;
     while (getline(file, line)) {
-        all.push_back(line);
+        if (!line.empty() && line[line.size() - 1] == '\r') {
+            line.erase(line.size() - 1);
+        }
+        if (!line.empty()) {
+            lines.push_back(line);
+        }
     }
+    return lines;
+}
+
+// The last seal and how many sealed lines there are, from the separate seal file.
+static bool readSealFile(string& lastSeal, long long& sealedLines) {
+    vector<string> lines = readLines(LOG_SEAL_FILE);
+    if (lines.empty()) {
+        return false;
+    }
+    vector<string> f = splitLine(lines[0], '|');
+    if (f.size() != 2 || f[0].size() != 64 || !toNumber(f[1], sealedLines)) {
+        return false;
+    }
+    lastSeal = f[0];
+    return true;
+}
+
+string checkLogLines(const vector<string>& lines, bool hasSealFile, const string& sealFileSeal,
+                     long long sealFileCount, int& sealedLines, int& olderLines) {
+    sealedLines = 0;
+    olderLines = 0;
+    string previous = FIRST_SEAL;
+    for (size_t i = 0; i < lines.size(); i++) {
+        string content, seal;
+        splitSealedLine(lines[i], content, seal);
+        int lineNumber = (int)i + 1;
+        if (seal == "") {
+            if (sealedLines == 0) {
+                olderLines++;                    // written before seals existed: allowed at the top
+                continue;
+            }
+            return "Line " + to_string(lineNumber) + " has no seal: it was added or edited by hand.";
+        }
+        if (sealOf(previous, content) != seal) {
+            return "Line " + to_string(lineNumber) + " was changed, or a line before it was removed.";
+        }
+        previous = seal;
+        sealedLines++;
+    }
+    if (hasSealFile && (sealFileSeal != previous || sealFileCount != sealedLines)) {
+        return "The end of the log does not match the separate seal file: lines were removed or added at the end.";
+    }
+    return "";
+}
+
+string checkActivityLog(int& sealedLines, int& olderLines) {
+    string sealFileSeal = "";
+    long long sealFileCount = 0;
+    bool hasSealFile = readSealFile(sealFileSeal, sealFileCount);
+    return checkLogLines(readLines(ACTIVITY_FILE), hasSealFile, sealFileSeal, sealFileCount,
+                         sealedLines, olderLines);
+}
+
+void logActivity(const string& event, const string& username) {
+    string previous = FIRST_SEAL;
+    long long count = 0;
+    if (!readSealFile(previous, count)) {
+        // No seal file yet (new bank, or data from before phase 6): continue from the
+        // last sealed line in the log, if there is one.
+        previous = FIRST_SEAL;
+        count = 0;
+        vector<string> lines = readLines(ACTIVITY_FILE);
+        for (size_t i = 0; i < lines.size(); i++) {
+            string content, seal;
+            splitSealedLine(lines[i], content, seal);
+            if (seal != "") {
+                previous = seal;
+                count++;
+            }
+        }
+    }
+    string content = currentDateTime() + " | " + event + " | " + username;
+    string seal = sealOf(previous, content);
+
+    ofstream file(ACTIVITY_FILE, ios::app);   // ios::app = add to the end
+    if (file.is_open()) {
+        file << content << " | " << seal << '\n';
+        file.close();
+        ofstream sealFile(LOG_SEAL_FILE);
+        sealFile << seal << '|' << (count + 1) << '\n';
+    }
+}
+
+// The newest lines, without their seals (they are long and only for checking).
+vector<string> lastActivityLines(int count) {
+    vector<string> all = readLines(ACTIVITY_FILE);
     vector<string> last;
     int start = (int)all.size() - count;
     if (start < 0) {
         start = 0;
     }
     for (int i = start; i < (int)all.size(); i++) {
-        last.push_back(all[i]);
+        string content, seal;
+        splitSealedLine(all[i], content, seal);
+        last.push_back(content);
     }
     return last;
 }

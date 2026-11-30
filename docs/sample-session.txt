@@ -6,15 +6,24 @@
 ==================================================
 
 --------------------------------------------------
-  Welcome! First, set up the bank officer (admin)
+  Welcome! First, set up the bank staff
 --------------------------------------------------
-The officer verifies new customers, sees all accounts and unlocks locked ones.
+Two people run the branch: an officer (verifies customers, checks held transfers,
+answers complaints) and a manager (approves what the officer asks for).
+Nobody can both ask for and approve the same thing (maker-checker).
 
 Officer full name: Bank Officer
 Officer username: bankadmin
 Password: **********
 Type the password again: **********
-Admin account created.
+Officer account created.
+
+Manager full name: Branch Manager
+Manager username: bankmanager
+Password: ************
+Type the password again: ************
+Manager account created.
+
 
 Tip: new here? Choose 1 to open your account first.
 
@@ -24,7 +33,9 @@ Tip: new here? Choose 1 to open your account first.
 1. Open a new account
 2. Log in
 3. Verify a receipt
-4. Exit
+4. Block an account (lost phone)
+5. Switch to another phone (simulation)
+6. Exit
 Choose: 2
 
 --------------------------------------------------
@@ -120,8 +131,8 @@ Do you agree to these terms? (y/n): y
 --------------------------------------------------
   Welcome to SecureBank
 --------------------------------------------------
-Your account is open. Your account number is 100002.
-IBAN           : PK32 DEMO 0000 0000 0010 0002
+Your account is open. Your account number is 100001.
+IBAN           : PK59 DEMO 0000 0000 0010 0001
 Account type   : Current account
 Identity check : pending
 Daily limit    : Rs 200,000.00 (you can lower it any time)
@@ -146,7 +157,7 @@ Amount to deposit (Rs, 0 to cancel): 5000
 ==================================================
 Receipt No    : 000001
 Date & Time   : 2026-11-30 12:00:00
-Account       : **0002 (Ali Khan)
+Account       : **0001 (Ali Khan)
 Type          : Deposit
 Amount        : Rs 5,000.00
 Balance After : Rs 5,000.00
@@ -159,7 +170,7 @@ Receipt saved: receipts/receipt_000001.txt
 Alert sent to your mobile ****-***4567.
 
 --------------------------------------------------
-  Welcome, Ali Khan  |  **0002  |  Rs 5,000.00  |  identity check pending
+  Welcome, Ali Khan  |  **0001  |  Rs 5,000.00  |  identity check pending
 --------------------------------------------------
 1. Account details
 2. Deposit
@@ -168,8 +179,9 @@ Alert sent to your mobile ****-***4567.
 5. Payees
 6. Mini statement
 7. Alerts (2 new)
-8. Settings and security
-9. Log out
+8. Help and complaints
+9. Settings and security
+10. Log out
 Choose: 3
 
 --------------------------------------------------
@@ -181,7 +193,7 @@ You can already deposit money and receive transfers.
 Press Enter to continue...
 
 --------------------------------------------------
-  Welcome, Ali Khan  |  **0002  |  Rs 5,000.00  |  identity check pending
+  Welcome, Ali Khan  |  **0001  |  Rs 5,000.00  |  identity check pending
 --------------------------------------------------
 1. Account details
 2. Deposit
@@ -190,9 +202,10 @@ Press Enter to continue...
 5. Payees
 6. Mini statement
 7. Alerts (2 new)
-8. Settings and security
-9. Log out
-Choose: 9
+8. Help and complaints
+9. Settings and security
+10. Log out
+Choose: 10
 Logged out. See you soon.
 
 --------------------------------------------------
@@ -201,7 +214,9 @@ Logged out. See you soon.
 1. Open a new account
 2. Log in
 3. Verify a receipt
-4. Exit
+4. Block an account (lost phone)
+5. Switch to another phone (simulation)
+6. Exit
 Choose: 1
 
 --------------------------------------------------
@@ -270,8 +285,8 @@ Do you agree to these terms? (y/n): y
 --------------------------------------------------
   Welcome to SecureBank
 --------------------------------------------------
-Your account is open. Your account number is 100003.
-IBAN           : PK05 DEMO 0000 0000 0010 0003
+Your account is open. Your account number is 100002.
+IBAN           : PK32 DEMO 0000 0000 0010 0002
 Account type   : Asaan account
 Identity check : pending
 Daily limit    : Rs 50,000.00 (you can lower it any time)
@@ -284,7 +299,7 @@ You are now logged in. Your balance is Rs 0.00.
 Make your first deposit now? (y/n): n
 
 --------------------------------------------------
-  Welcome, Sara Malik  |  **0003  |  Rs 0.00  |  identity check pending
+  Welcome, Sara Malik  |  **0002  |  Rs 0.00  |  identity check pending
 --------------------------------------------------
 1. Account details
 2. Deposit
@@ -293,27 +308,29 @@ Make your first deposit now? (y/n): n
 5. Payees
 6. Mini statement
 7. Alerts (1 new)
-8. Settings and security
-9. Log out
+8. Help and complaints
+9. Settings and security
+10. Log out
 Choose: 1
 
 --------------------------------------------------
   Your account
 --------------------------------------------------
 Name           : Sara Malik
-Account number : 100003
-IBAN           : PK05 DEMO 0000 0000 0010 0003
+Account number : 100002
+IBAN           : PK32 DEMO 0000 0000 0010 0002
 Account type   : Asaan account
 Identity check : pending (visit a branch officer)
 Mobile         : ****-***4321
 Balance        : Rs 0.00
 Limits         : withdraw up to Rs 25,000.00, send up to Rs 50,000.00 at a time, deposit up to Rs 100,000.00
 Daily limit    : Rs 50,000.00, left today Rs 50,000.00
+Device         : DEV-XXXXXX
 
 Press Enter to continue...
 
 --------------------------------------------------
-  Welcome, Sara Malik  |  **0003  |  Rs 0.00  |  identity check pending
+  Welcome, Sara Malik  |  **0002  |  Rs 0.00  |  identity check pending
 --------------------------------------------------
 1. Account details
 2. Deposit
@@ -322,9 +339,10 @@ Press Enter to continue...
 5. Payees
 6. Mini statement
 7. Alerts (1 new)
-8. Settings and security
-9. Log out
-Choose: 9
+8. Help and complaints
+9. Settings and security
+10. Log out
+Choose: 10
 Logged out. See you soon.
 
 --------------------------------------------------
@@ -333,7 +351,9 @@ Logged out. See you soon.
 1. Open a new account
 2. Log in
 3. Verify a receipt
-4. Exit
+4. Block an account (lost phone)
+5. Switch to another phone (simulation)
+6. Exit
 Choose: 2
 
 --------------------------------------------------
@@ -352,18 +372,19 @@ This is your first login.
 --------------------------------------------------
 1. View all accounts
 2. Verify a new customer
-3. Unlock an account
-4. Total money in the bank
-5. Recent activity log
-6. Log out
+3. Held transfers (fraud check)
+4. Ask to unlock an account
+5. Complaints
+6. Recent activity log
+7. Log out
 Choose: 2
 
 --------------------------------------------------
   Verify a new customer (identity check)
 --------------------------------------------------
-100002  Ali Khan  CNIC *****-****567-1  opened 2026-11-30 12:00:00
-100003  Sara Malik  CNIC *****-****321-2  opened 2026-11-30 12:00:00
-Account number to verify (0 to cancel): 100002
+100001  Ali Khan  CNIC *****-****567-1  opened 2026-11-30 12:00:00
+100002  Sara Malik  CNIC *****-****321-2  opened 2026-11-30 12:00:00
+Account number to verify (0 to cancel): 100001
 
 --------------------------------------------------
   Customer details
@@ -376,7 +397,7 @@ Account type  : Current account
 
 In a real branch the officer now checks the original CNIC and NADRA biometrics.
 Do the CNIC and the person match these details? (y/n): y
-Account 100002 is verified. Withdrawals and transfers are now open.
+Account 100001 is verified. Withdrawals and transfers are now open.
 
 Press Enter to continue...
 
@@ -385,17 +406,18 @@ Press Enter to continue...
 --------------------------------------------------
 1. View all accounts
 2. Verify a new customer
-3. Unlock an account
-4. Total money in the bank
-5. Recent activity log
-6. Log out
+3. Held transfers (fraud check)
+4. Ask to unlock an account
+5. Complaints
+6. Recent activity log
+7. Log out
 Choose: 2
 
 --------------------------------------------------
   Verify a new customer (identity check)
 --------------------------------------------------
-100003  Sara Malik  CNIC *****-****321-2  opened 2026-11-30 12:00:00
-Account number to verify (0 to cancel): 100003
+100002  Sara Malik  CNIC *****-****321-2  opened 2026-11-30 12:00:00
+Account number to verify (0 to cancel): 100002
 
 --------------------------------------------------
   Customer details
@@ -408,7 +430,7 @@ Account type  : Asaan account
 
 In a real branch the officer now checks the original CNIC and NADRA biometrics.
 Do the CNIC and the person match these details? (y/n): y
-Account 100003 is verified. Withdrawals and transfers are now open.
+Account 100002 is verified. Withdrawals and transfers are now open.
 
 Press Enter to continue...
 
@@ -417,11 +439,12 @@ Press Enter to continue...
 --------------------------------------------------
 1. View all accounts
 2. Verify a new customer
-3. Unlock an account
-4. Total money in the bank
-5. Recent activity log
-6. Log out
-Choose: 6
+3. Held transfers (fraud check)
+4. Ask to unlock an account
+5. Complaints
+6. Recent activity log
+7. Log out
+Choose: 7
 Logged out.
 
 --------------------------------------------------
@@ -430,7 +453,9 @@ Logged out.
 1. Open a new account
 2. Log in
 3. Verify a receipt
-4. Exit
+4. Block an account (lost phone)
+5. Switch to another phone (simulation)
+6. Exit
 Choose: 2
 
 --------------------------------------------------
@@ -473,7 +498,7 @@ Your last login: 2026-11-30 12:00:00
 If that was not you, change your password, or block your account in 'Settings and security'.
 
 --------------------------------------------------
-  Welcome, Ali Khan  |  **0002  |  Rs 5,000.00
+  Welcome, Ali Khan  |  **0001  |  Rs 5,000.00
 --------------------------------------------------
 1. Account details
 2. Deposit
@@ -482,8 +507,9 @@ If that was not you, change your password, or block your account in 'Settings an
 5. Payees
 6. Mini statement
 7. Alerts (4 new)
-8. Settings and security
-9. Log out
+8. Help and complaints
+9. Settings and security
+10. Log out
 Choose: 3
 
 --------------------------------------------------
@@ -501,7 +527,7 @@ Nothing was taken from your account.
 Press Enter to continue...
 
 --------------------------------------------------
-  Welcome, Ali Khan  |  **0002  |  Rs 5,000.00
+  Welcome, Ali Khan  |  **0001  |  Rs 5,000.00
 --------------------------------------------------
 1. Account details
 2. Deposit
@@ -510,8 +536,9 @@ Press Enter to continue...
 5. Payees
 6. Mini statement
 7. Alerts (4 new)
-8. Settings and security
-9. Log out
+8. Help and complaints
+9. Settings and security
+10. Log out
 Choose: 3
 
 --------------------------------------------------
@@ -528,7 +555,7 @@ Transaction PIN: ****
 ==================================================
 Receipt No    : 000002
 Date & Time   : 2026-11-30 12:00:00
-Account       : **0002 (Ali Khan)
+Account       : **0001 (Ali Khan)
 Type          : Withdrawal
 Amount        : Rs 1,000.50
 Balance After : Rs 3,999.50
@@ -543,7 +570,7 @@ Alert sent to your mobile ****-***4567.
 Press Enter to continue...
 
 --------------------------------------------------
-  Welcome, Ali Khan  |  **0002  |  Rs 3,999.50
+  Welcome, Ali Khan  |  **0001  |  Rs 3,999.50
 --------------------------------------------------
 1. Account details
 2. Deposit
@@ -552,8 +579,9 @@ Press Enter to continue...
 5. Payees
 6. Mini statement
 7. Alerts (5 new)
-8. Settings and security
-9. Log out
+8. Help and complaints
+9. Settings and security
+10. Log out
 Choose: 4
 
 --------------------------------------------------
@@ -566,10 +594,10 @@ Add a payee now? (y/n): y
   Add a payee
 --------------------------------------------------
 Money can only be sent to saved payees. Saving one needs a one-time code.
-Payee account number (0 to cancel): 100002
+Payee account number (0 to cancel): 100001
 [!] You cannot transfer to your own account.
-Payee account number (0 to cancel): 100003
-Account holder: S*** M**** (**0003)
+Payee account number (0 to cancel): 100002
+Account holder: S*** M**** (**0002)
 Is this the right person? (y/n): y
 A nickname for this payee, like Sara or Landlord (0 to cancel): Sara
 
@@ -582,7 +610,7 @@ A nickname for this payee, like Sara or Landlord (0 to cancel): Sara
   +----------------------------------------------+
 
 Enter the 6-digit code from the SMS (0 to cancel): 123456
-Payee saved: Sara (**0003).
+Payee saved: Sara (**0002).
 Alert sent to your mobile ****-***4567.
 
 --------------------------------------------------
@@ -593,7 +621,7 @@ Limit per transfer: Rs 100,000.00  |  Left today: Rs 198,999.50
 Amount to send (Rs, 0 to cancel): 5000
 [!] Not enough balance. You have Rs 3,999.50.
 Amount to send (Rs, 0 to cancel): 1500
-Send Rs 1,500.00 to Sara (**0003)? (y/n): y
+Send Rs 1,500.00 to Sara (**0002)? (y/n): y
 Transaction PIN: ****
 
 ==================================================
@@ -602,10 +630,10 @@ Transaction PIN: ****
 ==================================================
 Receipt No    : 000003
 Date & Time   : 2026-11-30 12:00:00
-Account       : **0002 (Ali Khan)
+Account       : **0001 (Ali Khan)
 Type          : Transfer sent
 Amount        : Rs 1,500.00
-To Account    : **0003
+To Account    : **0002
 Balance After : Rs 2,499.50
 --------------------------------------------------
 To check this receipt: SecureBank > Verify a receipt
@@ -618,7 +646,7 @@ Alert sent to your mobile ****-***4567.
 Press Enter to continue...
 
 --------------------------------------------------
-  Welcome, Ali Khan  |  **0002  |  Rs 2,499.50
+  Welcome, Ali Khan  |  **0001  |  Rs 2,499.50
 --------------------------------------------------
 1. Account details
 2. Deposit
@@ -627,14 +655,104 @@ Press Enter to continue...
 5. Payees
 6. Mini statement
 7. Alerts (7 new)
-8. Settings and security
-9. Log out
+8. Help and complaints
+9. Settings and security
+10. Log out
+Choose: 2
+
+--------------------------------------------------
+  Deposit (cash at branch or ATM)
+--------------------------------------------------
+Balance: Rs 2,499.50
+Limit per deposit: Rs 500,000.00
+Amount to deposit (Rs, 0 to cancel): 20000
+
+==================================================
+                SECUREBANK RECEIPT
+      *** DEMO ONLY - NOT A REAL PAYMENT ***
+==================================================
+Receipt No    : 000005
+Date & Time   : 2026-11-30 12:00:00
+Account       : **0001 (Ali Khan)
+Type          : Deposit
+Amount        : Rs 20,000.00
+Balance After : Rs 22,499.50
+--------------------------------------------------
+To check this receipt: SecureBank > Verify a receipt
+This is a simulation. Never use it as proof of payment.
+      *** DEMO ONLY - NOT A REAL PAYMENT ***
+==================================================
+Receipt saved: receipts/receipt_000005.txt
+Alert sent to your mobile ****-***4567.
+
+Press Enter to continue...
+
+--------------------------------------------------
+  Welcome, Ali Khan  |  **0001  |  Rs 22,499.50
+--------------------------------------------------
+1. Account details
+2. Deposit
+3. Withdraw
+4. Transfer money
+5. Payees
+6. Mini statement
+7. Alerts (8 new)
+8. Help and complaints
+9. Settings and security
+10. Log out
+Choose: 4
+
+--------------------------------------------------
+  Transfer money
+--------------------------------------------------
+
+--------------------------------------------------
+  Send money to
+--------------------------------------------------
+1. Sara (S*** M****, **0002)
+2. Add a new payee
+3. Cancel
+Choose: 1
+
+--------------------------------------------------
+  Send money to Sara
+--------------------------------------------------
+Balance: Rs 22,499.50
+Limit per transfer: Rs 100,000.00  |  Left today: Rs 197,499.50
+Amount to send (Rs, 0 to cancel): 12000
+Send Rs 12,000.00 to Sara (**0002)? (y/n): y
+Transaction PIN: ****
+
+--------------------------------------------------
+  Transfer on hold
+--------------------------------------------------
+This transfer is on hold for a security check. Nothing has been sent yet.
+Reason: New payee (added in the last 24 hours) and Rs 10,000.00 or more.
+Rs 12,000.00 is set aside from your balance until the bank decides.
+A bank officer will call you on your registered mobile number to confirm it.
+Alert sent to your mobile ****-***4567.
+
+Press Enter to continue...
+
+--------------------------------------------------
+  Welcome, Ali Khan  |  **0001  |  Rs 22,499.50  |  Rs 12,000.00 on hold
+--------------------------------------------------
+1. Account details
+2. Deposit
+3. Withdraw
+4. Transfer money
+5. Payees
+6. Mini statement
+7. Alerts (9 new)
+8. Help and complaints
+9. Settings and security
+10. Log out
 Choose: 5
 
 --------------------------------------------------
   Your payees (1)
 --------------------------------------------------
-- Sara (S*** M****, **0003)
+- Sara (S*** M****, **0002)
 
 --------------------------------------------------
   Payees
@@ -648,7 +766,7 @@ Choose: 1
   Add a payee
 --------------------------------------------------
 Money can only be sent to saved payees. Saving one needs a one-time code.
-Payee account number (0 to cancel): 100003
+Payee account number (0 to cancel): 100002
 [!] This account is already in your payees as "Sara".
 Payee account number (0 to cancel): 0
 Cancelled. No payee was saved.
@@ -656,7 +774,7 @@ Cancelled. No payee was saved.
 --------------------------------------------------
   Your payees (1)
 --------------------------------------------------
-- Sara (S*** M****, **0003)
+- Sara (S*** M****, **0002)
 
 --------------------------------------------------
   Payees
@@ -669,7 +787,7 @@ Choose: 3
 Press Enter to continue...
 
 --------------------------------------------------
-  Welcome, Ali Khan  |  **0002  |  Rs 2,499.50
+  Welcome, Ali Khan  |  **0001  |  Rs 22,499.50  |  Rs 12,000.00 on hold
 --------------------------------------------------
 1. Account details
 2. Deposit
@@ -677,10 +795,19 @@ Press Enter to continue...
 4. Transfer money
 5. Payees
 6. Mini statement
-7. Alerts (7 new)
-8. Settings and security
-9. Log out
+7. Alerts (9 new)
+8. Help and complaints
+9. Settings and security
+10. Log out
 Choose: 6
+
+--------------------------------------------------
+  Statements
+--------------------------------------------------
+1. Mini statement (last 10)
+2. Statement for dates
+3. Back
+Choose: 1
 
 --------------------------------------------------
   Mini statement (last 10)
@@ -689,13 +816,58 @@ Date & Time          Type                           Amount             Balance
 2026-11-30 12:00:00  Deposit                   Rs 5,000.00         Rs 5,000.00
 2026-11-30 12:00:00  Withdrawal               -Rs 1,000.50         Rs 3,999.50
 2026-11-30 12:00:00  Transfer sent            -Rs 1,500.00         Rs 2,499.50
+2026-11-30 12:00:00  Deposit                  Rs 20,000.00        Rs 22,499.50
 
-Current balance: Rs 2,499.50
+Current balance: Rs 22,499.50
+
+--------------------------------------------------
+  Statements
+--------------------------------------------------
+1. Mini statement (last 10)
+2. Statement for dates
+3. Back
+Choose: 2
+
+--------------------------------------------------
+  Statement for dates
+--------------------------------------------------
+From date (DD-MM-YYYY, 0 to cancel): 01-01-2020
+To date (DD-MM-YYYY, press Enter for today): 
+
+====================================================================================
+  SECUREBANK ACCOUNT STATEMENT   *** DEMO ONLY - NOT A REAL STATEMENT ***
+====================================================================================
+Account         : **0001 (Ali Khan)
+Account type    : Current account
+Period          : 01-01-2020 to 30-11-2026
+Opening balance : Rs 0.00
+------------------------------------------------------------------------------------
+Date & Time          Details                      Money in     Money out     Balance
+2026-11-30 12:00:00  Deposit                   Rs 5,000.00                  5,000.00
+2026-11-30 12:00:00  Withdrawal                              Rs 1,000.50    3,999.50
+2026-11-30 12:00:00  Transfer to **0002                      Rs 1,500.00    2,499.50
+2026-11-30 12:00:00  Deposit                  Rs 20,000.00                 22,499.50
+------------------------------------------------------------------------------------
+Total money in  : Rs 25,000.00
+Total money out : Rs 2,500.50
+Closing balance : Rs 22,499.50
+Transactions    : 4
+====================================================================================
+Save this statement as a file? (y/n): y
+Statement saved: statements/statement_100001_2020-01-01_2026-11-30.txt
+
+--------------------------------------------------
+  Statements
+--------------------------------------------------
+1. Mini statement (last 10)
+2. Statement for dates
+3. Back
+Choose: 3
 
 Press Enter to continue...
 
 --------------------------------------------------
-  Welcome, Ali Khan  |  **0002  |  Rs 2,499.50
+  Welcome, Ali Khan  |  **0001  |  Rs 22,499.50  |  Rs 12,000.00 on hold
 --------------------------------------------------
 1. Account details
 2. Deposit
@@ -703,10 +875,11 @@ Press Enter to continue...
 4. Transfer money
 5. Payees
 6. Mini statement
-7. Alerts (7 new)
-8. Settings and security
-9. Log out
-Choose: 8
+7. Alerts (9 new)
+8. Help and complaints
+9. Settings and security
+10. Log out
+Choose: 9
 
 --------------------------------------------------
   Settings and security
@@ -723,8 +896,8 @@ Choose: 1
 --------------------------------------------------
 The most that can leave your account in one day (withdrawals and transfers).
 Your daily limit : Rs 200,000.00
-Left today       : Rs 197,499.50
-Highest allowed  : Rs 500,000.00 for an Current account
+Left today       : Rs 185,499.50
+Highest allowed  : Rs 500,000.00 (Current account)
 Lowering works at once. Raising needs a one-time code and starts after 2 hours.
 New daily limit (Rs, 0 to cancel): 3000
 Done. Your daily limit is now Rs 3,000.00.
@@ -765,8 +938,8 @@ Choose: 1
 --------------------------------------------------
 The most that can leave your account in one day (withdrawals and transfers).
 Your daily limit : Rs 3,000.00
-Left today       : Rs 499.50
-Highest allowed  : Rs 500,000.00 for an Current account
+Left today       : Rs 0.00
+Highest allowed  : Rs 500,000.00 (Current account)
 Lowering works at once. Raising needs a one-time code and starts after 2 hours.
 New daily limit (Rs, 0 to cancel): 300000
 
@@ -796,7 +969,7 @@ Choose: 5
 Press Enter to continue...
 
 --------------------------------------------------
-  Welcome, Ali Khan  |  **0002  |  Rs 2,499.50
+  Welcome, Ali Khan  |  **0001  |  Rs 22,499.50  |  Rs 12,000.00 on hold
 --------------------------------------------------
 1. Account details
 2. Deposit
@@ -804,25 +977,26 @@ Press Enter to continue...
 4. Transfer money
 5. Payees
 6. Mini statement
-7. Alerts (10 new)
-8. Settings and security
-9. Log out
+7. Alerts (12 new)
+8. Help and complaints
+9. Settings and security
+10. Log out
 Choose: 3
 
 --------------------------------------------------
   Withdraw
 --------------------------------------------------
-Balance: Rs 2,499.50
-Limit per withdrawal: Rs 50,000.00  |  Left today: Rs 499.50
+Balance: Rs 22,499.50
+Limit per withdrawal: Rs 50,000.00  |  Left today: Rs 0.00
 Amount to withdraw (Rs, 0 to cancel): 1000
-[!] This would go over your daily limit of Rs 3,000.00. You can still take out Rs 499.50 today.
+[!] This would go over your daily limit of Rs 3,000.00. You can still take out Rs 0.00 today.
 Amount to withdraw (Rs, 0 to cancel): 0
 Cancelled. Nothing changed.
 
 Press Enter to continue...
 
 --------------------------------------------------
-  Welcome, Ali Khan  |  **0002  |  Rs 2,499.50
+  Welcome, Ali Khan  |  **0001  |  Rs 22,499.50  |  Rs 12,000.00 on hold
 --------------------------------------------------
 1. Account details
 2. Deposit
@@ -830,15 +1004,81 @@ Press Enter to continue...
 4. Transfer money
 5. Payees
 6. Mini statement
-7. Alerts (10 new)
-8. Settings and security
-9. Log out
+7. Alerts (12 new)
+8. Help and complaints
+9. Settings and security
+10. Log out
+Choose: 8
+
+--------------------------------------------------
+  Help and complaints
+--------------------------------------------------
+1. Report a problem
+2. My complaints
+3. Back
+Choose: 1
+
+--------------------------------------------------
+  Report a problem
+--------------------------------------------------
+
+--------------------------------------------------
+  What is it about?
+--------------------------------------------------
+1. Wrong or failed transaction
+2. Money taken without my permission
+3. Account or login problem
+4. Something else
+5. Cancel
+Choose: 1
+Describe the problem in a few words (0 to cancel): My transfer of Rs 12,000 to Sara is on hold. Please check it.
+Thank you. Your complaint number is 000001.
+A bank officer will reply here and in your alerts.
+Alert sent to your mobile ****-***4567.
+
+--------------------------------------------------
+  Help and complaints
+--------------------------------------------------
+1. Report a problem
+2. My complaints
+3. Back
+Choose: 2
+
+--------------------------------------------------
+  My complaints
+--------------------------------------------------
+000001  2026-11-30 12:00:00  Wrong or failed transaction  [OPEN]
+        You: My transfer of Rs 12,000 to Sara is on hold. Please check it.
+
+--------------------------------------------------
+  Help and complaints
+--------------------------------------------------
+1. Report a problem
+2. My complaints
+3. Back
+Choose: 3
+
+Press Enter to continue...
+
+--------------------------------------------------
+  Welcome, Ali Khan  |  **0001  |  Rs 22,499.50  |  Rs 12,000.00 on hold
+--------------------------------------------------
+1. Account details
+2. Deposit
+3. Withdraw
+4. Transfer money
+5. Payees
+6. Mini statement
+7. Alerts (13 new)
+8. Help and complaints
+9. Settings and security
+10. Log out
 Choose: 7
 
 --------------------------------------------------
   Alerts (latest 15)
 --------------------------------------------------
-* 2026-11-30 12:00:00  Welcome to SecureBank. Your account **0002 is open. Identity
+* 2026-11-30 12:00:00  Welcome to SecureBank. Your account **0001 is open. Identity
                        check: pending.
 * 2026-11-30 12:00:00  Rs 5,000.00 deposited. Balance Rs 5,000.00. Receipt 000001.
 * 2026-11-30 12:00:00  Your identity check is done. Withdrawals and transfers are
@@ -847,22 +1087,29 @@ Choose: 7
                        your account at once.
 * 2026-11-30 12:00:00  Rs 1,000.50 withdrawn. Balance Rs 3,999.50. Receipt 000002.
                        Not you? Block your account at once.
-* 2026-11-30 12:00:00  New payee added: Sara (**0003). Not you? Block your account
+* 2026-11-30 12:00:00  New payee added: Sara (**0002). Not you? Block your account
                        at once.
-* 2026-11-30 12:00:00  Rs 1,500.00 sent to **0003. Balance Rs 2,499.50. Receipt
+* 2026-11-30 12:00:00  Rs 1,500.00 sent to **0002. Balance Rs 2,499.50. Receipt
                        000003. Not you? Block your account at once.
+* 2026-11-30 12:00:00  Rs 20,000.00 deposited. Balance Rs 22,499.50. Receipt
+                       000005.
+* 2026-11-30 12:00:00  Your transfer of Rs 12,000.00 to Sara (**0002) is on hold
+                       for a security check (hold 0001). The bank will call you.
+                       Not you? Block your account at once.
 * 2026-11-30 12:00:00  Daily limit lowered to Rs 3,000.00.
 * 2026-11-30 12:00:00  Your transaction PIN was changed. Not you? Block your
                        account at once.
 * 2026-11-30 12:00:00  Daily limit raise to Rs 300,000.00 requested. It starts at
                        2026-11-30 12:00:00. Not you? Block your account at once.
+* 2026-11-30 12:00:00  Complaint 000001 received: Wrong or failed transaction. We
+                       will reply in the app.
 
 * = new
 
 Press Enter to continue...
 
 --------------------------------------------------
-  Welcome, Ali Khan  |  **0002  |  Rs 2,499.50
+  Welcome, Ali Khan  |  **0001  |  Rs 22,499.50  |  Rs 12,000.00 on hold
 --------------------------------------------------
 1. Account details
 2. Deposit
@@ -871,9 +1118,10 @@ Press Enter to continue...
 5. Payees
 6. Mini statement
 7. Alerts
-8. Settings and security
-9. Log out
-Choose: 9
+8. Help and complaints
+9. Settings and security
+10. Log out
+Choose: 10
 Logged out. See you soon.
 
 --------------------------------------------------
@@ -882,7 +1130,9 @@ Logged out. See you soon.
 1. Open a new account
 2. Log in
 3. Verify a receipt
-4. Exit
+4. Block an account (lost phone)
+5. Switch to another phone (simulation)
+6. Exit
 Choose: 2
 
 --------------------------------------------------
@@ -928,7 +1178,9 @@ Password: *********
 1. Open a new account
 2. Log in
 3. Verify a receipt
-4. Exit
+4. Block an account (lost phone)
+5. Switch to another phone (simulation)
+6. Exit
 Choose: 2
 
 --------------------------------------------------
@@ -944,7 +1196,9 @@ Password: *********
 1. Open a new account
 2. Log in
 3. Verify a receipt
-4. Exit
+4. Block an account (lost phone)
+5. Switch to another phone (simulation)
+6. Exit
 Choose: 3
 
 --------------------------------------------------
@@ -960,7 +1214,9 @@ VALID: receipts/receipt_000003.txt matches the bank's records.
 1. Open a new account
 2. Log in
 3. Verify a receipt
-4. Exit
+4. Block an account (lost phone)
+5. Switch to another phone (simulation)
+6. Exit
 Choose: 2
 
 --------------------------------------------------
@@ -979,19 +1235,21 @@ Your last login: 2026-11-30 12:00:00
 --------------------------------------------------
 1. View all accounts
 2. Verify a new customer
-3. Unlock an account
-4. Total money in the bank
-5. Recent activity log
-6. Log out
+3. Held transfers (fraud check)
+4. Ask to unlock an account
+5. Complaints
+6. Recent activity log
+7. Log out
 Choose: 1
 
 --------------------------------------------------
   All accounts
 --------------------------------------------------
 Number   Username     Name              Type                      Balance  Status
-100001   bankadmin    Bank Officer      -                         Rs 0.00  staff
-100002   ali_k        Ali Khan          Current account       Rs 2,499.50  verified
-100003   sara_m       Sara Malik        Asaan account         Rs 1,500.00  LOCKED
+900001   bankadmin    Bank Officer      -                         Rs 0.00  officer
+900002   bankmanager  Branch Manager    -                         Rs 0.00  manager
+100001   ali_k        Ali Khan          Current account      Rs 22,499.50  verified, hold
+100002   sara_m       Sara Malik        Asaan account         Rs 1,500.00  LOCKED
 
 Press Enter to continue...
 
@@ -1000,18 +1258,37 @@ Press Enter to continue...
 --------------------------------------------------
 1. View all accounts
 2. Verify a new customer
-3. Unlock an account
-4. Total money in the bank
-5. Recent activity log
-6. Log out
+3. Held transfers (fraud check)
+4. Ask to unlock an account
+5. Complaints
+6. Recent activity log
+7. Log out
 Choose: 3
 
 --------------------------------------------------
-  Unlock an account
+  Held transfers (fraud check)
 --------------------------------------------------
-100003  sara_m
-Account number to unlock (0 to cancel): 100003
-Account 100003 is unlocked. The customer can log in again.
+Hold 0001  2026-11-30 12:00:00  Rs 12,000.00 from 100001 to 100002
+           Reason: New payee (added in the last 24 hours) and Rs 10,000.00 or more.
+Hold number to check (0 to cancel): 1
+
+--------------------------------------------------
+  Check hold 0001
+--------------------------------------------------
+Customer : Ali Khan (100001), mobile 0300-1234567
+Amount   : Rs 12,000.00 to 100002
+Reason   : New payee (added in the last 24 hours) and Rs 10,000.00 or more.
+
+Call the customer on the registered mobile number and ask if they made this transfer.
+
+--------------------------------------------------
+  What did the customer say?
+--------------------------------------------------
+1. They made it: ask the manager to release it
+2. They did not make it: stop the transfer
+3. Not checked yet: back
+Choose: 1
+Sent to the manager for approval (request 0001).
 
 Press Enter to continue...
 
@@ -1020,13 +1297,21 @@ Press Enter to continue...
 --------------------------------------------------
 1. View all accounts
 2. Verify a new customer
-3. Unlock an account
-4. Total money in the bank
-5. Recent activity log
-6. Log out
+3. Held transfers (fraud check)
+4. Ask to unlock an account
+5. Complaints
+6. Recent activity log
+7. Log out
 Choose: 4
 
-Total of all balances: Rs 3,999.50
+--------------------------------------------------
+  Ask to unlock an account
+--------------------------------------------------
+Unlocking needs two people: you ask, and a manager approves.
+100002  sara_m
+Account number to unlock (0 to cancel): 100002
+Note for the manager, like "Customer came with CNIC" (0 to cancel): Customer came to the branch with her CNIC
+Unlock request sent to the manager (request 0002).
 
 Press Enter to continue...
 
@@ -1035,22 +1320,46 @@ Press Enter to continue...
 --------------------------------------------------
 1. View all accounts
 2. Verify a new customer
-3. Unlock an account
-4. Total money in the bank
-5. Recent activity log
-6. Log out
+3. Held transfers (fraud check)
+4. Ask to unlock an account
+5. Complaints
+6. Recent activity log
+7. Log out
 Choose: 5
+
+--------------------------------------------------
+  Open complaints
+--------------------------------------------------
+000001  2026-11-30 12:00:00  account 100001  Wrong or failed transaction
+        My transfer of Rs 12,000 to Sara is on hold. Please check
+        it.
+Complaint number to answer (0 to cancel): 1
+Reply to the customer (0 to cancel): We checked it. The manager will release your transfer today.
+Reply sent and complaint 000001 closed.
+
+Press Enter to continue...
+
+--------------------------------------------------
+  Bank officer: Bank Officer
+--------------------------------------------------
+1. View all accounts
+2. Verify a new customer
+3. Held transfers (fraud check)
+4. Ask to unlock an account
+5. Complaints
+6. Recent activity log
+7. Log out
+Choose: 6
 
 --------------------------------------------------
   Recent activity (last 15)
 --------------------------------------------------
-2026-11-30 12:00:00 | PAYEE_ADDED account=100003 | ali_k
-2026-11-30 12:00:00 | TRANSFER receipt=000003 | ali_k
-2026-11-30 12:00:00 | DAILY_LIMIT_LOWERED | ali_k
+Activity log seal: OK (49 sealed lines).
 2026-11-30 12:00:00 | PIN_CHANGED | ali_k
 2026-11-30 12:00:00 | OTP_SENT | ali_k
 2026-11-30 12:00:00 | OTP_OK | ali_k
 2026-11-30 12:00:00 | DAILY_LIMIT_RAISE_REQUESTED | ali_k
+2026-11-30 12:00:00 | COMPLAINT_FILED ticket=000001 | ali_k
 2026-11-30 12:00:00 | LOGOUT | ali_k
 2026-11-30 12:00:00 | LOGIN_FAILED | sara_m
 2026-11-30 12:00:00 | LOGIN_FAILED | sara_m
@@ -1058,7 +1367,9 @@ Choose: 5
 2026-11-30 12:00:00 | LOGIN_WHILE_LOCKED | sara_m
 2026-11-30 12:00:00 | PASSWORD_OK | bankadmin
 2026-11-30 12:00:00 | LOGIN_OK | bankadmin
-2026-11-30 12:00:00 | UNLOCKED account=100003 | bankadmin
+2026-11-30 12:00:00 | HOLD_RECOMMENDED hold=0001 | bankadmin
+2026-11-30 12:00:00 | UNLOCK_REQUESTED account=100002 | bankadmin
+2026-11-30 12:00:00 | COMPLAINT_CLOSED ticket=000001 | bankadmin
 
 Press Enter to continue...
 
@@ -1067,11 +1378,12 @@ Press Enter to continue...
 --------------------------------------------------
 1. View all accounts
 2. Verify a new customer
-3. Unlock an account
-4. Total money in the bank
-5. Recent activity log
-6. Log out
-Choose: 6
+3. Held transfers (fraud check)
+4. Ask to unlock an account
+5. Complaints
+6. Recent activity log
+7. Log out
+Choose: 7
 Logged out.
 
 --------------------------------------------------
@@ -1080,7 +1392,115 @@ Logged out.
 1. Open a new account
 2. Log in
 3. Verify a receipt
-4. Exit
+4. Block an account (lost phone)
+5. Switch to another phone (simulation)
+6. Exit
+Choose: 2
+
+--------------------------------------------------
+  Log in
+--------------------------------------------------
+Username: bankmanager
+Password: ************
+
+--------------------------------------------------
+  Welcome back, Branch Manager
+--------------------------------------------------
+This is your first login.
+
+--------------------------------------------------
+  Branch manager: Branch Manager
+--------------------------------------------------
+1. View all accounts
+2. Requests waiting for approval (2)
+3. Total money in the bank
+4. Recent activity log
+5. Log out
+Choose: 2
+
+--------------------------------------------------
+  Requests waiting for approval
+--------------------------------------------------
+Request 0001  Release hold 0001: Rs 12,000.00 from 100001 to 100002 (New payee (added in the last 24 hours) and Rs 10,000.00 or more.)
+             Asked by bankadmin at 2026-11-30 12:00:00
+Request 0002  Unlock account 100002: Customer came to the branch with her CNIC
+             Asked by bankadmin at 2026-11-30 12:00:00
+Request number to decide (0 to cancel): 2
+
+--------------------------------------------------
+  Decision
+--------------------------------------------------
+1. Approve
+2. Reject
+3. Back
+Choose: 1
+Account 100002 is unlocked. The customer can log in again.
+
+Press Enter to continue...
+
+--------------------------------------------------
+  Branch manager: Branch Manager
+--------------------------------------------------
+1. View all accounts
+2. Requests waiting for approval (1)
+3. Total money in the bank
+4. Recent activity log
+5. Log out
+Choose: 2
+
+--------------------------------------------------
+  Requests waiting for approval
+--------------------------------------------------
+Request 0001  Release hold 0001: Rs 12,000.00 from 100001 to 100002 (New payee (added in the last 24 hours) and Rs 10,000.00 or more.)
+             Asked by bankadmin at 2026-11-30 12:00:00
+Request number to decide (0 to cancel): 1
+
+--------------------------------------------------
+  Decision
+--------------------------------------------------
+1. Approve
+2. Reject
+3. Back
+Choose: 1
+Released. Rs 12,000.00 sent to **0002.
+Receipt saved: receipts/receipt_000006.txt
+
+Press Enter to continue...
+
+--------------------------------------------------
+  Branch manager: Branch Manager
+--------------------------------------------------
+1. View all accounts
+2. Requests waiting for approval (0)
+3. Total money in the bank
+4. Recent activity log
+5. Log out
+Choose: 3
+
+Total of all balances: Rs 23,999.50
+
+Press Enter to continue...
+
+--------------------------------------------------
+  Branch manager: Branch Manager
+--------------------------------------------------
+1. View all accounts
+2. Requests waiting for approval (0)
+3. Total money in the bank
+4. Recent activity log
+5. Log out
+Choose: 5
+Logged out.
+
+--------------------------------------------------
+  SecureBank - Main menu
+--------------------------------------------------
+1. Open a new account
+2. Log in
+3. Verify a receipt
+4. Block an account (lost phone)
+5. Switch to another phone (simulation)
+6. Exit
 Choose: 2
 
 --------------------------------------------------
@@ -1107,7 +1527,7 @@ Your last login: 2026-11-30 12:00:00
 Not you last time? Block your account in 'Settings and security'.
 
 --------------------------------------------------
-  Welcome, Sara Malik  |  **0003  |  Rs 1,500.00
+  Welcome, Sara Malik  |  **0002  |  Rs 13,500.00
 --------------------------------------------------
 1. Account details
 2. Deposit
@@ -1115,15 +1535,16 @@ Not you last time? Block your account in 'Settings and security'.
 4. Transfer money
 5. Payees
 6. Mini statement
-7. Alerts (6 new)
-8. Settings and security
-9. Log out
+7. Alerts (7 new)
+8. Help and complaints
+9. Settings and security
+10. Log out
 Choose: 3
 
 --------------------------------------------------
   Withdraw
 --------------------------------------------------
-Balance: Rs 1,500.00
+Balance: Rs 13,500.00
 Limit per withdrawal: Rs 25,000.00  |  Left today: Rs 50,000.00
 Amount to withdraw (Rs, 0 to cancel): 30000
 [!] One withdrawal can be at most Rs 25,000.00.
@@ -1133,7 +1554,7 @@ Cancelled. Nothing changed.
 Press Enter to continue...
 
 --------------------------------------------------
-  Welcome, Sara Malik  |  **0003  |  Rs 1,500.00
+  Welcome, Sara Malik  |  **0002  |  Rs 13,500.00
 --------------------------------------------------
 1. Account details
 2. Deposit
@@ -1141,23 +1562,25 @@ Press Enter to continue...
 4. Transfer money
 5. Payees
 6. Mini statement
-7. Alerts (6 new)
-8. Settings and security
-9. Log out
+7. Alerts (7 new)
+8. Help and complaints
+9. Settings and security
+10. Log out
 Choose: 7
 
 --------------------------------------------------
   Alerts (latest 15)
 --------------------------------------------------
-* 2026-11-30 12:00:00  Welcome to SecureBank. Your account **0003 is open. Identity
+* 2026-11-30 12:00:00  Welcome to SecureBank. Your account **0002 is open. Identity
                        check: pending.
 * 2026-11-30 12:00:00  Your identity check is done. Withdrawals and transfers are
                        now open.
-* 2026-11-30 12:00:00  Rs 1,500.00 received from **0002. Balance Rs 1,500.00.
+* 2026-11-30 12:00:00  Rs 1,500.00 received from **0001. Balance Rs 1,500.00.
 * 2026-11-30 12:00:00  Your account was locked after 3 wrong passwords. Visit a
                        branch officer to unlock it.
-* 2026-11-30 12:00:00  Your account was unlocked by a bank officer. Not you? Block
-                       your account at once.
+* 2026-11-30 12:00:00  Your account was unlocked by the bank. Not you? Block your
+                       account at once.
+* 2026-11-30 12:00:00  Rs 12,000.00 received from **0001. Balance Rs 13,500.00.
 * 2026-11-30 12:00:00  Login to your account at 2026-11-30 12:00:00. Not you? Block
                        your account at once.
 
@@ -1166,7 +1589,7 @@ Choose: 7
 Press Enter to continue...
 
 --------------------------------------------------
-  Welcome, Sara Malik  |  **0003  |  Rs 1,500.00
+  Welcome, Sara Malik  |  **0002  |  Rs 13,500.00
 --------------------------------------------------
 1. Account details
 2. Deposit
@@ -1175,9 +1598,10 @@ Press Enter to continue...
 5. Payees
 6. Mini statement
 7. Alerts
-8. Settings and security
-9. Log out
-Choose: 9
+8. Help and complaints
+9. Settings and security
+10. Log out
+Choose: 10
 Logged out. See you soon.
 
 --------------------------------------------------
@@ -1186,7 +1610,26 @@ Logged out. See you soon.
 1. Open a new account
 2. Log in
 3. Verify a receipt
-4. Exit
+4. Block an account (lost phone)
+5. Switch to another phone (simulation)
+6. Exit
+Choose: 5
+
+--------------------------------------------------
+  Switch to another phone (simulation)
+--------------------------------------------------
+You are now using a different phone (simulation). Device: DEV-XXXXXX
+Logging in on a new device sends an alert and blocks money out for 2 hours.
+
+--------------------------------------------------
+  SecureBank - Main menu
+--------------------------------------------------
+1. Open a new account
+2. Log in
+3. Verify a receipt
+4. Block an account (lost phone)
+5. Switch to another phone (simulation)
+6. Exit
 Choose: 2
 
 --------------------------------------------------
@@ -1211,9 +1654,11 @@ Enter the 6-digit code from the SMS (0 to cancel): 123456
 --------------------------------------------------
 Your last login: 2026-11-30 12:00:00
 Not you last time? Block your account in 'Settings and security'.
+[!] New device: this is the first login on this phone.
+For your safety, no money can leave your account until 2026-11-30 12:00:00.
 
 --------------------------------------------------
-  Welcome, Ali Khan  |  **0002  |  Rs 2,499.50
+  Welcome, Ali Khan  |  **0001  |  Rs 10,499.50  |  new device: no money out until 2026-11-30 12:00:00
 --------------------------------------------------
 1. Account details
 2. Deposit
@@ -1221,10 +1666,34 @@ Not you last time? Block your account in 'Settings and security'.
 4. Transfer money
 5. Payees
 6. Mini statement
-7. Alerts (1 new)
-8. Settings and security
-9. Log out
-Choose: 8
+7. Alerts (4 new)
+8. Help and complaints
+9. Settings and security
+10. Log out
+Choose: 4
+
+--------------------------------------------------
+  Transfer money
+--------------------------------------------------
+[!] A new device was added to this account, so for your safety no money can leave it until 2026-11-30 12:00:00.
+You can still deposit money, check your account and read your alerts.
+
+Press Enter to continue...
+
+--------------------------------------------------
+  Welcome, Ali Khan  |  **0001  |  Rs 10,499.50  |  new device: no money out until 2026-11-30 12:00:00
+--------------------------------------------------
+1. Account details
+2. Deposit
+3. Withdraw
+4. Transfer money
+5. Payees
+6. Mini statement
+7. Alerts (4 new)
+8. Help and complaints
+9. Settings and security
+10. Log out
+Choose: 9
 
 --------------------------------------------------
   Settings and security
@@ -1251,6 +1720,29 @@ Alert sent to your mobile ****-***4567.
 1. Open a new account
 2. Log in
 3. Verify a receipt
-4. Exit
+4. Block an account (lost phone)
+5. Switch to another phone (simulation)
+6. Exit
 Choose: 4
+
+--------------------------------------------------
+  Block an account (lost phone)
+--------------------------------------------------
+Lost your phone, or think someone else is using your account? Block it now.
+We need your username, CNIC and date of birth. Type 0 to cancel.
+Username: sara_m
+CNIC: 00000-7654321-2
+Date of birth (DD-MM-YYYY): 01-03-1999
+If these details match an account, it is now blocked. Visit a branch officer with your CNIC to unblock it.
+
+--------------------------------------------------
+  SecureBank - Main menu
+--------------------------------------------------
+1. Open a new account
+2. Log in
+3. Verify a receipt
+4. Block an account (lost phone)
+5. Switch to another phone (simulation)
+6. Exit
+Choose: 6
 Goodbye.

@@ -19,6 +19,9 @@
 #include "../src/fraud.h"
 #include "../src/review.h"
 #include "../src/complaints.h"
+#include "../src/sha256.h"
+#include "../src/statement.h"
+#include "../src/storage.h"
 
 #include <ctime>
 
@@ -665,6 +668,132 @@ void testComplaints() {
     check(closeComplaint(complaints, 1, "Again we fixed it.", "officer1") != "", "a closed complaint stays closed");
 }
 
+// Official test vectors from the SHA-256 standard (FIPS 180-4 examples) and
+// other widely published values. If any of these fail, the hash is wrong.
+void testSha256() {
+    check(sha256Hex("") == "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "SHA-256 of the empty text");
+    check(sha256Hex("abc") == "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad",
+          "SHA-256 of \"abc\" (FIPS 180-4 example)");
+    check(sha256Hex("abcdbcdecdefdefgefghfghighijhijkijkljklmklmnlmnomnopnopq") ==
+          "248d6a61d20638b8e5c026930c3e6039a33ce45964ff2167f6ecedd419db06c1",
+          "SHA-256 of the 448-bit message (two blocks)");
+    check(sha256Hex("abcdefghbcdefghicdefghijdefghijkefghijklfghijklmghijklmnhijklmnoijklmnopjklmnopqklmnopqrlmnopqrsmnopqrstnopqrstu") ==
+          "cf5b16a778af8380036ce59e7b0492370b249b11e8f07a51afac45037afee9d1",
+          "SHA-256 of the 896-bit message");
+    check(sha256Hex("The quick brown fox jumps over the lazy dog") ==
+          "d7a8fbb307d7809469ca9abcb0082e4f8d5651e46d3cdb762d02d0bf37c9e592",
+          "SHA-256 of the quick brown fox");
+    check(sha256Hex(string(1000000, 'a')) == "cdc76e5c9914fb9281a1c7e284d73e67f1809a48a497200e046d39ccc7112cd0",
+          "SHA-256 of one million letters a");
+    check(sha256Hex("abd") != sha256Hex("abc"), "one changed letter changes the whole hash");
+    check(sha256Raw("abc").size() == 32 && sha256Hex("abc").size() == 64, "32 bytes, 64 hex characters");
+}
+
+void testPasswordUpgrade() {
+    string salt = "0123456789abcdef";
+    string hash = hashPassword("bank1234", salt);
+    check(hash.rfind("sha256$", 0) == 0 && hash.size() == 7 + 64 && !needsRehash(hash),
+          "passwords are now stored as salted SHA-256");
+    check(!passwordMatches("bank1234", salt, ""), "an empty stored hash never matches");
+
+    string old = legacyHash("bank1234", salt);
+    check(needsRehash(old) && passwordMatches("bank1234", salt, old) && !passwordMatches("bank1235", salt, old),
+          "hashes from older versions still work");
+
+    vector<Account> accounts;
+    int ali = addCustomer(accounts, "ali_k", "Ali Khan", "garden42x");
+    accounts[ali].passwordHash = legacyHash("garden42x", accounts[ali].salt);   // as if from an old data file
+    accounts[ali].pinHash = legacyHash("2580", accounts[ali].pinSalt);
+    int index = -1;
+    string event;
+    check(login(accounts, "ali_k", "garden42x", index, event) == "" && !needsRehash(accounts[ali].passwordHash),
+          "an old password hash is replaced with SHA-256 at login");
+    check(login(accounts, "ali_k", "garden42x", index, event) == "", "the upgraded password still works");
+    check(checkPin(accounts[ali], "2580", event) == "" && !needsRehash(accounts[ali].pinHash),
+          "an old PIN hash is replaced when the PIN is used");
+    check(checkPin(accounts[ali], "2580", event) == "", "the upgraded PIN still works");
+}
+
+void testSealedLog() {
+    vector<string> lines;
+    string seal = FIRST_SEAL;
+    string contents[3] = {"2026-11-30 10:00:00 | LOGIN_OK | ali_k",
+                          "2026-11-30 10:01:00 | DEPOSIT receipt=000001 | ali_k",
+                          "2026-11-30 10:02:00 | LOGOUT | ali_k"};
+    for (int i = 0; i < 3; i++) {
+        seal = sealOf(seal, contents[i]);
+        lines.push_back(contents[i] + " | " + seal);
+    }
+    int sealed = 0, older = 0;
+    check(checkLogLines(lines, true, seal, 3, sealed, older) == "" && sealed == 3 && older == 0,
+          "an untouched log passes the seal check");
+
+    vector<string> edited = lines;
+    edited[1] = "2026-11-30 10:01:00 | DEPOSIT receipt=000009 | ali_k" + lines[1].substr(lines[1].rfind(" | "));
+    check(checkLogLines(edited, true, seal, 3, sealed, older).find("Line 2 was changed") == 0,
+          "an edited line is caught");
+
+    vector<string> removed = lines;
+    removed.erase(removed.begin() + 1);
+    check(checkLogLines(removed, true, seal, 3, sealed, older).find("Line 2 was changed") == 0,
+          "a removed line is caught by the next line's seal");
+
+    vector<string> cut = lines;
+    cut.pop_back();
+    check(checkLogLines(cut, true, seal, 3, sealed, older).find("end of the log") != string::npos,
+          "a removed last line is caught by the separate seal file");
+
+    vector<string> withOld = lines;
+    withOld.insert(withOld.begin(), "2026-11-01 09:00:00 | LOGIN_OK | ali_k");
+    check(checkLogLines(withOld, true, seal, 3, sealed, older) == "" && older == 1,
+          "older lines without seals are allowed at the top");
+
+    vector<string> added = lines;
+    added.insert(added.begin() + 2, "2026-11-30 10:01:30 | LOGIN_OK | thief");
+    check(checkLogLines(added, true, seal, 3, sealed, older).find("has no seal") != string::npos,
+          "a line added by hand is caught");
+}
+
+void testStatements() {
+    check(dayFromDate("15-08-2001") == "2001-08-15" && dayFromDate("31-02-2001") == "" &&
+          dateFromDay("2001-08-15") == "15-08-2001", "dates for statements");
+
+    vector<Account> accounts;
+    int ali = addCustomer(accounts, "ali_k", "Ali Khan", "garden42x");
+    int number = accounts[ali].accountNumber;
+    vector<Transaction> list;
+    Transaction t;
+    t.otherAccount = 0;
+    t.id = 1; t.accountNumber = number; t.type = "DEPOSIT"; t.amount = 100000; t.balanceAfter = 100000;
+    t.dateTime = "2026-11-01 09:00:00"; list.push_back(t);
+    t.id = 2; t.type = "WITHDRAW"; t.amount = 20000; t.balanceAfter = 80000;
+    t.dateTime = "2026-11-10 09:00:00"; list.push_back(t);
+    t.id = 3; t.accountNumber = 100099; t.type = "DEPOSIT"; t.amount = 999900; t.balanceAfter = 999900;
+    t.dateTime = "2026-11-12 09:00:00"; list.push_back(t);          // someone else's
+    t.id = 4; t.accountNumber = number; t.type = "TRANSFER_IN"; t.amount = 5000; t.balanceAfter = 85000;
+    t.otherAccount = 100099; t.dateTime = "2026-11-20 09:00:00"; list.push_back(t);
+    t.id = 5; t.type = "DEPOSIT"; t.amount = 1000; t.balanceAfter = 86000; t.otherAccount = 0;
+    t.dateTime = "2026-12-01 09:00:00"; list.push_back(t);
+
+    check(transactionsBetween(list, number, "2026-11-05", "2026-11-30").size() == 2,
+          "only this account's transactions inside the dates");
+    check(balanceBefore(list, number, "2026-11-05") == 100000 && balanceBefore(list, number, "2026-10-01") == 0,
+          "opening balance is the balance before the first day");
+    string text = buildStatement(accounts[ali], list, "2026-11-05", "2026-11-30");
+    check(text.find("Opening balance : Rs 1,000.00") != string::npos &&
+          text.find("Total money in  : Rs 50.00") != string::npos &&
+          text.find("Total money out : Rs 200.00") != string::npos &&
+          text.find("Closing balance : Rs 850.00") != string::npos &&
+          text.find("Transactions    : 2") != string::npos, "statement totals and balances add up");
+    check(text.find("DEMO ONLY") != string::npos && text.find(to_string(number)) == string::npos,
+          "the statement says it is a demo and masks the account number");
+    check(buildStatement(accounts[ali], list, "2026-10-01", "2026-10-31").find("No transactions in this period.") !=
+          string::npos, "an empty period says so");
+    check(statementFileName(number, "2026-11-01", "2026-11-30") ==
+          "statements/statement_" + to_string(number) + "_2026-11-01_2026-11-30.txt", "statement file name");
+}
+
 void testReceipts() {
     vector<Account> accounts;
     vector<Transaction> transactions;
@@ -714,6 +843,10 @@ int main() {
     testDevicesAndBlocking();
     testComplaints();
     testReceipts();
+    testSha256();
+    testPasswordUpgrade();
+    testSealedLog();
+    testStatements();
 
     cout << "\n" << passed << " passed, " << failed << " failed\n";
     return failed == 0 ? 0 : 1;
