@@ -74,8 +74,10 @@
   <ItemGroup>
     <ClCompile Include="tests\tests.cpp" />
     <ClCompile Include="src\auth.cpp" />
+    <ClCompile Include="src\alerts.cpp" />
     <ClCompile Include="src\bank.cpp" />
     <ClCompile Include="src\kyc.cpp" />
+    <ClCompile Include="src\payees.cpp" />
     <ClCompile Include="src\receipt.cpp" />
     <ClCompile Include="src\security.cpp" />
     <ClCompile Include="src\storage.cpp" />

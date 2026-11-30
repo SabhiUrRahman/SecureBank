@@ -14,6 +14,8 @@
 #include "../src/bank.h"
 #include "../src/auth.h"
 #include "../src/receipt.h"
+#include "../src/payees.h"
+#include "../src/alerts.h"
 
 using namespace std;
 
@@ -355,9 +357,9 @@ void testPendingAndLimits() {
     Transaction made;
 
     check(deposit(accounts, transactions, index, 100000, made) == "", "a pending account can deposit");
-    check(checkWithdraw(accounts, index, 1000).find("verifies your CNIC") != string::npos,
+    check(checkWithdraw(accounts, transactions, index, 1000).find("verifies your CNIC") != string::npos,
           "a pending account cannot withdraw");
-    check(checkTransfer(accounts, index, accounts[other].accountNumber, 1000).find("verifies your CNIC") != string::npos,
+    check(checkTransfer(accounts, transactions, index, accounts[other].accountNumber, 1000).find("verifies your CNIC") != string::npos,
           "a pending account cannot send money");
     check(checkReceiver(accounts, other, accounts[index].accountNumber) == "",
           "a pending account can still receive money");
@@ -367,7 +369,7 @@ void testPendingAndLimits() {
     Limits c = limitsFor("current");
     check(a.maxWithdraw < c.maxWithdraw && a.maxTransfer < c.maxTransfer, "Asaan limits are lower");
     deposit(accounts, transactions, asaan, 5000000, made);                 // Rs 50,000
-    check(checkWithdraw(accounts, asaan, a.maxWithdraw + 1).find("can be at most Rs 25,000.00") != string::npos,
+    check(checkWithdraw(accounts, transactions, asaan, a.maxWithdraw + 1).find("can be at most Rs 25,000.00") != string::npos,
           "Asaan withdrawal limit is Rs 25,000");
     accounts[asaan].balance = a.maxBalance - 100;                         // Re 1 below the cap
     check(checkDeposit(accounts, asaan, 1000).find("over the account limit") != string::npos,
@@ -390,10 +392,10 @@ void testChecks() {
     size_t before = transactions.size();
     Paisa balance = accounts[ali].balance;
 
-    check(checkWithdraw(accounts, ali, 100000) == "", "checkWithdraw allows Rs 1,000");
-    check(checkWithdraw(accounts, ali, 400000).find("Not enough balance") == 0,
+    check(checkWithdraw(accounts, transactions, ali, 100000) == "", "checkWithdraw allows Rs 1,000");
+    check(checkWithdraw(accounts, transactions, ali, 400000).find("Not enough balance") == 0,
           "checkWithdraw explains a low balance");
-    check(checkWithdraw(accounts, ali, limitsFor("current").maxWithdraw + 1).find("can be at most") != string::npos,
+    check(checkWithdraw(accounts, transactions, ali, limitsFor("current").maxWithdraw + 1).find("can be at most") != string::npos,
           "checkWithdraw explains the limit");
     check(checkDeposit(accounts, admin, 100) != "", "checkDeposit refuses the admin account");
 
@@ -402,11 +404,105 @@ void testChecks() {
     check(checkReceiver(accounts, ali, accounts[ali].accountNumber) != "", "checkReceiver refuses yourself");
     check(checkReceiver(accounts, ali, 999999).find("not found") != string::npos,
           "checkReceiver refuses a missing account");
-    check(checkTransfer(accounts, ali, saraNumber, 100000) == "", "checkTransfer allows Rs 1,000");
-    check(checkTransfer(accounts, ali, saraNumber, 400000) != "", "checkTransfer refuses more than the balance");
+    check(checkTransfer(accounts, transactions, ali, saraNumber, 100000) == "", "checkTransfer allows Rs 1,000");
+    check(checkTransfer(accounts, transactions, ali, saraNumber, 400000) != "", "checkTransfer refuses more than the balance");
 
     check(accounts[ali].balance == balance && transactions.size() == before,
           "checks never change balances or records");
+}
+
+void testDailyLimits() {
+    vector<Account> accounts;
+    vector<Transaction> transactions;
+    int ali = addCustomer(accounts, "ali_k", "Ali Khan", "garden42x");
+    int sara = addCustomer(accounts, "sara_m", "Sara Malik", "river77yy", "asaan");
+    check(accounts[ali].dailyLimit == limitsFor("current").defaultDaily &&
+          accounts[sara].dailyLimit == limitsFor("asaan").defaultDaily, "new accounts get the default daily limit");
+
+    Transaction made;
+    deposit(accounts, transactions, ali, 1000000, made);                   // Rs 10,000
+    string today = currentDateTime().substr(0, 10);
+    check(spentOn(transactions, accounts[ali].accountNumber, today) == 0, "deposits do not count as money out");
+
+    bool later = false;
+    check(changeDailyLimit(accounts[ali], 300000, 1000, later) == "" && !later && accounts[ali].dailyLimit == 300000,
+          "lowering the daily limit works at once");
+    withdraw(accounts, transactions, ali, 100000, made);                    // Rs 1,000
+    transfer(accounts, transactions, ali, accounts[sara].accountNumber, 150000, made);   // Rs 1,500
+    check(spentOn(transactions, accounts[ali].accountNumber, today) == 250000,
+          "withdrawals and transfers sent count as money out");
+    check(dailyLeft(accounts, transactions, ali) == 50000, "Rs 500 left of a Rs 3,000 daily limit");
+    check(checkWithdraw(accounts, transactions, ali, 50001).find("over your daily limit") != string::npos,
+          "a withdrawal over what is left today is refused");
+    check(checkTransfer(accounts, transactions, ali, accounts[sara].accountNumber, 50001)
+              .find("You can still take out Rs 500.00 today") != string::npos,
+          "the message says how much is left today");
+    check(checkWithdraw(accounts, transactions, ali, 50000) == "", "exactly what is left is allowed");
+
+    check(changeDailyLimit(accounts[ali], 1000000, 5000, later) == "" && later &&
+          accounts[ali].dailyLimit == 300000 && accounts[ali].pendingLimit == 1000000,
+          "raising the daily limit waits");
+    check(!applyPendingLimit(accounts[ali], 5000 + LIMIT_RAISE_WAIT_SECONDS - 1) && accounts[ali].dailyLimit == 300000,
+          "the raise has not started before 2 hours");
+    check(applyPendingLimit(accounts[ali], 5000 + LIMIT_RAISE_WAIT_SECONDS) && accounts[ali].dailyLimit == 1000000 &&
+          accounts[ali].pendingLimit == 0, "the raise starts after 2 hours");
+
+    changeDailyLimit(accounts[ali], 2000000, 9000, later);
+    changeDailyLimit(accounts[ali], 500000, 9001, later);
+    check(accounts[ali].dailyLimit == 500000 && accounts[ali].pendingLimit == 0,
+          "lowering cancels a raise that was still waiting");
+    check(changeDailyLimit(accounts[ali], limitsFor("current").maxDaily + 1, 9002, later) != "",
+          "a daily limit above the account's maximum is refused");
+    check(changeDailyLimit(accounts[sara], limitsFor("asaan").maxDaily + 1, 9003, later) != "",
+          "an Asaan account has a lower maximum daily limit");
+}
+
+void testPayees() {
+    vector<Account> accounts;
+    vector<Beneficiary> payees;
+    int ali = addCustomer(accounts, "ali_k", "Ali Khan", "garden42x");
+    int sara = addCustomer(accounts, "sara_m", "Sara Malik", "river77yy");
+    int boss = addAdmin(accounts, "boss", "Bank Admin", "admin2024x");
+    int aliNumber = accounts[ali].accountNumber;
+    int saraNumber = accounts[sara].accountNumber;
+
+    check(checkNickname("S") != "" && checkNickname("Sara|x") != "" && checkNickname("Sara") == "",
+          "payee nicknames: 2-20 normal characters");
+    check(addPayee(accounts, payees, ali, aliNumber, "Me") != "", "you cannot save yourself as a payee");
+    check(addPayee(accounts, payees, ali, 999999, "Nobody") != "", "a missing account cannot be a payee");
+    check(addPayee(accounts, payees, ali, accounts[boss].accountNumber, "Boss") != "",
+          "an officer account cannot be a payee");
+    check(addPayee(accounts, payees, ali, saraNumber, "Sara") == "" && payees.size() == 1, "adding a payee works");
+    check(addPayee(accounts, payees, ali, saraNumber, "Sara again").find("already in your payees") != string::npos,
+          "the same payee cannot be saved twice");
+    check(findPayee(payees, aliNumber, saraNumber) == 0 && findPayee(payees, saraNumber, aliNumber) == -1,
+          "payees belong to the person who saved them");
+    check(payeesOf(payees, aliNumber).size() == 1 && payeesOf(payees, saraNumber).empty(), "payeesOf lists only your own");
+
+    for (int i = 0; i < MAX_PAYEES + 1; i++) {
+        AccountForm form = customerForm("extra_" + to_string(i), "Extra Person", "garden42x");
+        int index = -1;
+        createAccount(accounts, form, "customer", index);
+        addPayee(accounts, payees, ali, accounts[index].accountNumber, "Extra " + to_string(i));
+    }
+    check((int)payeesOf(payees, aliNumber).size() == MAX_PAYEES, "no more than 20 payees");
+
+    check(removePayee(payees, aliNumber, saraNumber) == "" && findPayee(payees, aliNumber, saraNumber) == -1,
+          "removing a payee works");
+    check(removePayee(payees, aliNumber, saraNumber) != "", "removing a payee that is not saved is refused");
+}
+
+void testAlerts() {
+    vector<Alert> alerts;
+    addAlert(alerts, 100002, "Rs 5,000.00 deposited.");
+    addAlert(alerts, 100002, "Login | with a bar");
+    addAlert(alerts, 100003, "Rs 1,500.00 received.");
+    check(unreadAlerts(alerts, 100002) == 2 && unreadAlerts(alerts, 100003) == 1, "unread alerts are counted per account");
+    check(alerts[1].message.find('|') == string::npos, "the | sign never reaches the data file");
+    vector<Alert> mine = latestAlerts(alerts, 100002, 1);
+    check(mine.size() == 1 && mine[0].message.find("Login") == 0, "latestAlerts gives the newest ones");
+    markAlertsRead(alerts, 100002);
+    check(unreadAlerts(alerts, 100002) == 0 && unreadAlerts(alerts, 100003) == 1, "reading alerts marks only your own");
 }
 
 void testReceipts() {
@@ -450,6 +546,9 @@ int main() {
     testMoneyMoves();
     testPendingAndLimits();
     testChecks();
+    testDailyLimits();
+    testPayees();
+    testAlerts();
     testReceipts();
 
     cout << "\n" << passed << " passed, " << failed << " failed\n";

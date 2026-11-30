@@ -13,8 +13,10 @@
   <ItemGroup>
     <ClCompile Include="src\main.cpp"><Filter>Source Files</Filter></ClCompile>
     <ClCompile Include="src\auth.cpp"><Filter>Source Files</Filter></ClCompile>
+    <ClCompile Include="src\alerts.cpp"><Filter>Source Files</Filter></ClCompile>
     <ClCompile Include="src\bank.cpp"><Filter>Source Files</Filter></ClCompile>
     <ClCompile Include="src\kyc.cpp"><Filter>Source Files</Filter></ClCompile>
+    <ClCompile Include="src\payees.cpp"><Filter>Source Files</Filter></ClCompile>
     <ClCompile Include="src\receipt.cpp"><Filter>Source Files</Filter></ClCompile>
     <ClCompile Include="src\screens.cpp"><Filter>Source Files</Filter></ClCompile>
     <ClCompile Include="src\security.cpp"><Filter>Source Files</Filter></ClCompile>
@@ -24,9 +26,11 @@
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="src\auth.h"><Filter>Header Files</Filter></ClInclude>
+    <ClInclude Include="src\alerts.h"><Filter>Header Files</Filter></ClInclude>
     <ClInclude Include="src\bank.h"><Filter>Header Files</Filter></ClInclude>
     <ClInclude Include="src\config.h"><Filter>Header Files</Filter></ClInclude>
     <ClInclude Include="src\kyc.h"><Filter>Header Files</Filter></ClInclude>
+    <ClInclude Include="src\payees.h"><Filter>Header Files</Filter></ClInclude>
     <ClInclude Include="src\receipt.h"><Filter>Header Files</Filter></ClInclude>
     <ClInclude Include="src\screens.h"><Filter>Header Files</Filter></ClInclude>
     <ClInclude Include="src\security.h"><Filter>Header Files</Filter></ClInclude>

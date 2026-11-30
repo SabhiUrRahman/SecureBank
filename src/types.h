@@ -31,6 +31,27 @@ struct Account {
     int failedPins;            // wrong PINs in a row
     bool verified;             // false until a bank officer checks the CNIC
     std::string lastLogin;     // date and time of the last full login, "" before the first
+
+    // Daily limit: the most that may leave the account in one day (withdrawals + transfers)
+    Paisa dailyLimit;
+    Paisa pendingLimit;        // a higher limit waiting for its 2-hour delay, 0 if none
+    long long pendingLimitAt;  // when the pending limit starts, from time(0)
+};
+
+// A saved receiver ("payee" or "beneficiary"). Money can only be sent to saved payees.
+struct Beneficiary {
+    int ownerAccount;          // who saved this payee
+    int payeeAccount;          // the account money goes to
+    std::string nickname;      // the owner's own name for the payee, like "Sara"
+    std::string addedAt;
+};
+
+// A message for the customer, like the SMS a bank sends after every transaction.
+struct Alert {
+    int accountNumber;
+    std::string dateTime;
+    std::string message;       // never contains a password, PIN or one-time code
+    bool read;
 };
 
 // A one-time code (OTP) waiting to be typed in. It lives only in memory and
@@ -63,18 +84,22 @@ struct AccountForm {
     std::string pin;
 };
 
-// The most an account may move at once, set by its account type.
+// The most an account may move, set by its account type.
 struct Limits {
     Paisa maxDeposit;
     Paisa maxWithdraw;
     Paisa maxTransfer;
     Paisa maxBalance;
+    Paisa defaultDaily;        // daily limit a new account starts with
+    Paisa maxDaily;            // highest daily limit a customer may choose
 };
 
 // Everything the bank keeps, passed around together.
 struct BankData {
     std::vector<Account> accounts;
     std::vector<Transaction> transactions;
+    std::vector<Beneficiary> payees;
+    std::vector<Alert> alerts;
 };
 
 #endif

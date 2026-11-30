@@ -43,7 +43,7 @@ jobs:
           msbuild SecureBank.vcxproj /p:Configuration=Release /p:Platform=x64 /p:PlatformToolset=${{ steps.toolset.outputs.name }} "/p:OutDir=$PWD\bin\Demo\" "/p:IntDir=$PWD\obj\Demo\" /warnaserror
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
-      - name: Run the full demo (opening like a bank, OTP, identity check, PIN, money, lockout, receipts)
+      - name: Run the full demo (opening, OTP, identity check, payees, daily limit, alerts, PIN, lockout, receipts)
         shell: pwsh
         run: |
           cmd /c "bin\Demo\SecureBank.exe < tests\demo\full-demo-input.txt > demo-output.txt"
@@ -68,9 +68,11 @@ jobs:
             "Your account is open. Your account number is 100002.",
             "DEMO 0000 0000 0010 0002",
             "Identity check : pending",
+            "Daily limit    : Rs 200,000.00 (you can lower it any time)",
             "You are now logged in.",
             "Receipt saved: receipts/receipt_000001.txt",
             "DEMO ONLY - NOT A REAL PAYMENT",
+            "Alert sent to your mobile ****-***4567.",
             "Withdrawals and transfers open after a bank officer verifies your CNIC.",
             "An account with this CNIC already exists.",
             "Your account is open. Your account number is 100003.",
@@ -84,16 +86,25 @@ jobs:
             "One withdrawal can be at most Rs 50,000.00.",
             "Wrong PIN. 2 tries left before the account locks.",
             "Receipt saved: receipts/receipt_000002.txt",
+            "You have no saved payees yet. Money can only be sent to a saved payee.",
             "You cannot transfer to your own account.",
+            "Account holder: S*** M**** (**0003)",
+            "Payee saved: Sara (**0003).",
             "Not enough balance. You have Rs 3,999.50.",
-            "Receiver: S*** M****",
+            "Send Rs 1,500.00 to Sara (**0003)?",
             "Receipt saved: receipts/receipt_000003.txt",
+            "already in your payees as",
+            "Done. Your daily limit is now Rs 3,000.00.",
             "PIN changed.",
+            "Your daily limit will become Rs 300,000.00 at",
+            "This would go over your daily limit of Rs 3,000.00. You can still take out Rs 499.50 today.",
+            "* = new",
             "This account is now locked.",
             "VALID: receipts/receipt_000003.txt matches the bank's records.",
             "Account 100003 is unlocked.",
             "Total of all balances: Rs 3,999.50",
             "One withdrawal can be at most Rs 25,000.00.",
+            "Rs 1,500.00 received from **0002",
             "Your account is blocked. You have been logged out."
           )
           foreach ($line in $expected) {

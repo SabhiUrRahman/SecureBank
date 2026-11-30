@@ -9,6 +9,7 @@
 // None of them read the keyboard or print anything, so the tests can check them.
 
 std::string currentDateTime();                             // "2026-11-30 14:05:09"
+std::string formatTime(long long secondsSince1970);        // time(0) value -> "2026-11-30 16:05"
 void todayDate(int& day, int& month, int& year);
 std::string toLowerCase(const std::string& text);
 std::string toUpperCase(const std::string& text);

@@ -2,7 +2,7 @@
 
 A console bank system in C++, written with first-semester tools only: `struct`, functions, loops, `string`, `vector` and file handling. No outside libraries.
 
-It works the way people expect a Pakistani bank to work: you open an account with your CNIC, date of birth and a mobile number confirmed by a one-time code, a bank officer checks your identity before money can leave the account, logging in needs your password and a code sent by SMS, and every withdrawal or transfer needs your 4-digit transaction PIN. Every transaction gives a receipt that can be checked later. Along the way it shows the security ideas real banking apps use.
+It works the way people expect a Pakistani bank to work: you open an account with your CNIC, date of birth and a mobile number confirmed by a one-time code, a bank officer checks your identity before money can leave the account, logging in needs your password and a code sent by SMS, money can only be sent to saved payees, a daily limit caps what can leave the account, every withdrawal or transfer needs your 4-digit transaction PIN, and an alert follows every login, transaction and setting change. Every transaction gives a receipt that can be checked later. Along the way it shows the security ideas real banking apps use.
 
 > **Learning project and simulation.** No real money, no real bank, no real personal data. Read [docs/SAFETY.md](docs/SAFETY.md) for the rules this project follows (PECA 2016, the "bank" name rule, SBP licensing) and [docs/PLAN.md](docs/PLAN.md) for how it grows, phase by phase.
 
@@ -35,8 +35,12 @@ Main menu ── Log in ──> wrong details? ──> 1. Try again
 - **Last login:** every login shows when you last logged in and how many failed attempts happened since then. If it was not you, **Block my account** locks it at once until an officer checks your CNIC.
 - **Automatic logout:** after 5 minutes without an answer, the session ends and nothing is moved.
 - **Transaction PIN:** money leaves the account only after the 4-digit PIN. Three wrong PINs in a row lock the account.
+- **Payees:** money can only be sent to a saved payee. Adding one shows the account holder's masked name, asks for a nickname and a one-time code, and sends an alert. Up to 20 payees; the same account cannot be saved twice.
+- **Daily limit:** the most that can leave the account in one day (withdrawals and transfers). New accounts start at Rs 50,000 (Asaan) or Rs 200,000 (Current), up to Rs 100,000 or Rs 500,000. Lowering it works at once; raising it needs a one-time code and starts only after **2 hours**, so someone who got into the account cannot raise it and empty the account.
+- **Alerts:** every login, deposit, withdrawal, transfer (sent and received), payee change, limit change, password or PIN change, lock and unlock leaves an alert, like the SMS banks must send. The menu shows how many are new.
+- **Settings and security** groups the daily limit, password, PIN and "Block my account" in one place.
 - **A typo never throws you back to the menu.** A wrong CNIC, date, mobile number, amount or account number is asked again, with an example of the right format. Typing `0` cancels.
-- **Money never moves without a check.** A transfer shows the receiver's masked name ("Is this the right person?"), checks the amount against your balance and limit, asks "Send Rs 1,500.00 to \*\*0003?", and then asks for your PIN.
+- **Money never moves without a check.** A transfer goes to a saved payee, checks the amount against your balance, the limit per transfer and what is left of today's limit, asks "Send Rs 1,500.00 to Sara (\*\*0003)?", and then asks for your PIN.
 - Every deposit, withdrawal and transfer gives a receipt, printed and saved in `receipts/`.
 - **Account details** shows the account number, IBAN, account type, identity status, masked mobile number, balance and limits.
 
@@ -64,6 +68,9 @@ A full sample session (made-up people) is in [docs/sample-session.txt](docs/samp
 | Last login and failed attempts shown on every login, plus "Block my account" | `auth.cpp`, `screens.cpp` | People notice when someone else used their account, and can stop it |
 | Logout after 5 minutes without an answer | `ui.cpp`, `screens.cpp` | An unattended screen cannot be used to move money |
 | Lock after 3 wrong passwords, 3 failed codes or 3 wrong PINs | `auth.cpp` | Stops guessing; only an officer can unlock |
+| Money goes only to saved payees, and saving one needs a one-time code | `payees.cpp`, `screens.cpp` | A thief with the password cannot send money to a new account without the phone |
+| Daily limit; lowering at once, raising after a 2-hour wait (and a code) | `bank.cpp` | Limits how much can be lost in one day, and gives time to notice a raise you did not ask for |
+| An alert for every login, transaction and setting change; never with a password, PIN or code | `alerts.cpp`, `screens.cpp` | The customer finds out at once when something happens |
 | One check function per action (`checkWithdraw`, `checkTransfer`, ...) used by the screen *and* by the action | `bank.cpp` | The screen can warn early, and no rule can be skipped |
 | Limits per account type | `bank.cpp` | Limits the damage of a stolen session |
 | Money stored as whole paisa (`long long`), never `double` | `types.h`, `utils.cpp` | No rounding errors |
@@ -91,9 +98,9 @@ In Solution Explorer, right-click **SecureBank.Tests** > **Set as Startup Projec
 
 Every push runs [`.github/workflows/build.yml`](.github/workflows/build.yml) on Windows:
 1. builds the Release version (any compiler warning fails the build),
-2. runs the 140 tests,
+2. runs the 169 tests,
 3. builds a separate **demo version** in which every one-time code is `123456`, because a script cannot read a random code from a phone (the normal build never has this, and the demo version says so on its start screen),
-4. plays a full scripted session from [`tests/demo/`](tests/demo) and checks 45 lines of its output: a log-in with no account that leads to opening one; a real-looking CNIC, a short CNIC, 31 February, an under-18 date, a bad mobile number, a wrong one-time code and a weak PIN, each refused and asked again; money out blocked while the identity check is pending; a second customer with a CNIC that is already used; the officer verifying both customers; a withdrawal over the limit, a wrong PIN, then a correct withdrawal; a transfer to yourself, one larger than the balance, then a correct one; a PIN change; a login that shows the last login and 1 failed attempt; 3 wrong passwords that lock an account; a receipt check; the officer unlocking the account; the Asaan account's lower limit; and a customer blocking their own account,
+4. plays a full scripted session from [`tests/demo/`](tests/demo) and checks 56 lines of its output: a log-in with no account that leads to opening one; a real-looking CNIC, a short CNIC, 31 February, an under-18 date, a bad mobile number, a wrong one-time code and a weak PIN, each refused and asked again; money out blocked while the identity check is pending; a second customer with a CNIC that is already used; the officer verifying both customers; a withdrawal over the limit, a wrong PIN, then a correct withdrawal; a first transfer that leads to adding a payee (yourself refused, then the right person, a nickname and a code), an amount larger than the balance, then a correct transfer; a payee that is already saved; lowering the daily limit, a PIN change, a limit raise that waits 2 hours, and a withdrawal refused by the daily limit; the alerts inbox; a login that shows the last login and 1 failed attempt; 3 wrong passwords that lock an account; a receipt check; the officer unlocking the account; the Asaan account's lower limit; the receiver's alert for the money; and a customer blocking their own account,
 5. edits the amount on a receipt and checks that SecureBank catches it.
 
 The demo output and receipts are kept as a download on each run.
@@ -114,16 +121,19 @@ src/
   kyc.cpp / .h            "Know Your Customer" checks: CNIC, mobile, date of birth, IBAN, account types
   auth.cpp / .h           open an account, two-step login, one-time codes, lockout, password and PIN,
                           last login, self-block, unlock, verify
-  bank.cpp / .h           limits, check functions and money actions: deposit, withdraw, transfer
+  bank.cpp / .h           limits, daily limit, check functions and money actions: deposit, withdraw, transfer
+  payees.cpp / .h         saved payees: add, find, remove
+  alerts.cpp / .h         the alerts inbox
   receipt.cpp / .h        build, save and verify receipts
   security.cpp / .h       salt, hashing, one-time codes, session timeout, username, password and PIN rules
   storage.cpp / .h        read and write the data files, activity log
   utils.cpp / .h          text and number helpers: money format, masking, dates
-tests/tests.cpp           140 checks for the logic files
+tests/tests.cpp           169 checks for the logic files
 tests/demo/               keyboard input for the scripted demo
 docs/                     PLAN.md, SAFETY.md, sample-session.txt
 .github/workflows/        the automatic build, tests and demo
-data/                     accounts.txt, transactions.txt, activity_log.txt (created on first run)
+data/                     accounts.txt, transactions.txt, payees.txt, alerts.txt, activity_log.txt
+                          (created on first run)
 receipts/                 receipt_000001.txt, receipt_000002.txt, ...
 ```
 
@@ -145,7 +155,7 @@ To rename the bank, change `BANK_NAME` in `src/config.h`.
 
 ## Next steps
 
-See [docs/PLAN.md](docs/PLAN.md). Next is phase 4: saved payees (beneficiaries) added with a one-time code, daily limits (lowering at once, raising after 2 hours), and an alert for every login, transaction and setting change.
+See [docs/PLAN.md](docs/PLAN.md). Next is phase 5: fraud rules that hold a risky transfer for staff review, separate officer and manager roles (maker-checker), a device ID with a 2-hour cooling-off, blocking from the main menu, and complaints with ticket numbers.
 
 ## License
 

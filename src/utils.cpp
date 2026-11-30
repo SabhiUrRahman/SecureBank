@@ -5,16 +5,27 @@
 
 using namespace std;
 
-// Today's date and time from the computer's clock.
-static tm nowLocal() {
-    time_t now = time(0);
+// A moment in time (seconds since 1970, like time(0)) in the computer's time zone.
+static tm toLocal(time_t moment) {
     tm local;
 #ifdef _MSC_VER
-    localtime_s(&local, &now);
+    localtime_s(&local, &moment);
 #else
-    local = *localtime(&now);
+    local = *localtime(&moment);
 #endif
     return local;
+}
+
+// Today's date and time from the computer's clock.
+static tm nowLocal() {
+    return toLocal(time(0));
+}
+
+string formatTime(long long secondsSince1970) {
+    tm local = toLocal((time_t)secondsSince1970);
+    char buffer[20];
+    strftime(buffer, sizeof(buffer), "%Y-%m-%d %H:%M", &local);
+    return string(buffer);
 }
 
 string currentDateTime() {

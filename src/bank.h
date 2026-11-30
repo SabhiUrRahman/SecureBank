@@ -5,8 +5,12 @@
 #include <vector>
 #include "types.h"
 
-// Limits per transaction depend on the account type (our own numbers, not a real bank's).
+// Limits depend on the account type (our own numbers, not a real bank's).
 Limits limitsFor(const std::string& accountType);
+
+// Raising a daily limit takes effect only after this wait, so someone who got
+// into an account cannot raise the limit and empty it at once. Lowering is instant.
+const long long LIMIT_RAISE_WAIT_SECONDS = 2 * 60 * 60;   // 2 hours
 
 // Finding things. Each returns -1 when nothing is found.
 int findAccountByNumber(const std::vector<Account>& accounts, int accountNumber);
@@ -17,14 +21,22 @@ int nextAccountNumber(const std::vector<Account>& accounts);
 int nextTransactionId(const std::vector<Transaction>& transactions);
 bool hasCustomers(const std::vector<Account>& accounts);
 
+// Daily limit
+Paisa spentOn(const std::vector<Transaction>& transactions, int accountNumber, const std::string& day);  // day: "YYYY-MM-DD"
+Paisa dailyLeft(const std::vector<Account>& accounts, const std::vector<Transaction>& transactions, int accountIndex);
+// Lower: at once. Raise: waits LIMIT_RAISE_WAIT_SECONDS. 'raisedLater' tells which happened.
+std::string changeDailyLimit(Account& account, Paisa newLimit, long long now, bool& raisedLater);
+bool applyPendingLimit(Account& account, long long now);   // true when a waiting raise starts now
+
 // Checks. Each returns "" when the action is allowed, or the reason it is not.
 // Screens call them to warn the user early; the money functions below call
 // them again before changing anything, so no check can ever be skipped.
 std::string checkDeposit(const std::vector<Account>& accounts, int accountIndex, Paisa amount);
-std::string checkWithdraw(const std::vector<Account>& accounts, int accountIndex, Paisa amount);
+std::string checkWithdraw(const std::vector<Account>& accounts, const std::vector<Transaction>& transactions,
+                          int accountIndex, Paisa amount);
 std::string checkReceiver(const std::vector<Account>& accounts, int fromIndex, int toAccountNumber);
-std::string checkTransfer(const std::vector<Account>& accounts, int fromIndex,
-                          int toAccountNumber, Paisa amount);
+std::string checkTransfer(const std::vector<Account>& accounts, const std::vector<Transaction>& transactions,
+                          int fromIndex, int toAccountNumber, Paisa amount);
 
 // Money actions. Each returns "" on success, or the reason nothing happened.
 // On success, 'made' holds the transaction for the receipt.

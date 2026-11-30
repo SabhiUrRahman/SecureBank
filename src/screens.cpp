@@ -8,6 +8,8 @@
 #include "bank.h"
 #include "auth.h"
 #include "receipt.h"
+#include "payees.h"
+#include "alerts.h"
 
 #include <iostream>
 #include <iomanip>
@@ -36,6 +38,19 @@ static void saveOrWarn(const BankData& bank) {
         showError("The data files could not be saved.");
     }
 }
+
+// Saves an alert (the customer's "SMS"). When that customer is the one using the
+// program right now ('tellNow'), a short line says the alert was sent.
+static void alertCustomer(BankData& bank, int accountNumber, const string& message, bool tellNow) {
+    addAlert(bank.alerts, accountNumber, message);
+    saveOrWarn(bank);
+    int index = findAccountByNumber(bank.accounts, accountNumber);
+    if (tellNow && index != -1 && bank.accounts[index].mobile != "") {
+        showInfo("Alert sent to your mobile " + maskDigits(bank.accounts[index].mobile, 4) + ".");
+    }
+}
+
+static const string NOT_YOU = " Not you? Block your account at once.";
 
 // Someone who leaves an open session for too long is logged out, like a bank app does.
 static bool sessionTimedOut(const BankData& bank, int index) {
@@ -168,6 +183,10 @@ static bool confirmWithPin(BankData& bank, int index) {
     logActivity(event, me.username);
     showError(problem);
     showInfo("Nothing was taken from your account.");
+    if (event == "PIN_LOCKED") {
+        alertCustomer(bank, me.accountNumber,
+                      "Your account was locked after 3 wrong PINs. Visit a branch officer to unlock it.", false);
+    }
     return false;
 }
 
@@ -194,6 +213,24 @@ static void finishTransaction(BankData& bank, int index, const Transaction& made
         showInfo("Receipt saved: " + fileName);
     } else {
         showError("The receipt file could not be saved.");
+    }
+
+    // An alert for every transaction, like the SMS banks must send.
+    string what = "";
+    if (made.type == "DEPOSIT") what = formatMoney(made.amount) + " deposited.";
+    else if (made.type == "WITHDRAW") what = formatMoney(made.amount) + " withdrawn.";
+    else what = formatMoney(made.amount) + " sent to " + maskAccount(made.otherAccount) + ".";
+    string message = what + " Balance " + formatMoney(made.balanceAfter) + ". Receipt " + padNumber(made.id, 6) + ".";
+    if (made.type != "DEPOSIT") {
+        message += NOT_YOU;
+    }
+    alertCustomer(bank, me.accountNumber, message, true);
+
+    if (made.type == "TRANSFER_OUT") {
+        int toIndex = findAccountByNumber(bank.accounts, made.otherAccount);
+        alertCustomer(bank, made.otherAccount,
+                      formatMoney(made.amount) + " received from " + maskAccount(me.accountNumber) +
+                      ". Balance " + formatMoney(bank.accounts[toIndex].balance) + ".", false);
     }
 }
 
@@ -302,9 +339,13 @@ static int openAccountFlow(BankData& bank) {
     showInfo("IBAN           : " + formatIban(makeIban(me.accountNumber)));
     showInfo("Account type   : " + accountTypeLabel(me.accountType));
     showInfo("Identity check : pending");
+    showInfo("Daily limit    : " + formatMoney(me.dailyLimit) + " (you can lower it any time)");
     showInfo("\nYou can deposit money now. Withdrawals and transfers open after a bank officer");
     showInfo("checks your CNIC. Share your account number or IBAN to receive money;");
     showInfo("never share your password or PIN.");
+    addAlert(bank.alerts, me.accountNumber, "Welcome to " + BANK_NAME + ". Your account " +
+             maskAccount(me.accountNumber) + " is open. Identity check: pending.");
+    saveOrWarn(bank);
     return index;
 }
 
@@ -337,9 +378,9 @@ static void showLoginSummary(const Account& me, const string& previousLogin, int
     if (wrongTries > 0) {
         showError(to_string(wrongTries) + (wrongTries == 1 ? " failed login attempt" : " failed login attempts") +
                   " since your last login.");
-        showInfo("If that was not you, change your password, or choose 'Block my account' in the menu.");
+        showInfo("If that was not you, change your password, or block your account in 'Settings and security'.");
     } else if (me.role == "customer") {
-        showInfo("Not you last time? Choose 'Block my account' in the menu.");
+        showInfo("Not you last time? Block your account in 'Settings and security'.");
     }
 }
 
@@ -366,6 +407,8 @@ static bool secondStep(BankData& bank, int index) {
     logActivity(event, me.username);
     if (lockMessage != "") {
         showError(lockMessage);
+        alertCustomer(bank, me.accountNumber,
+                      "Your account was locked after 3 failed logins. Visit a branch officer to unlock it.", false);
     }
     return false;
 }
@@ -393,6 +436,9 @@ static void loginFlow(BankData& bank) {
             saveOrWarn(bank);
             logActivity("LOGIN_OK", me.username);
             showLoginSummary(me, previous, wrongTries);
+            if (me.role == "customer") {
+                alertCustomer(bank, me.accountNumber, "Login to your account at " + me.lastLogin + "." + NOT_YOU, false);
+            }
 
             if (me.role == "admin") {
                 adminMenu(bank, index);
@@ -403,6 +449,11 @@ static void loginFlow(BankData& bank) {
         }
 
         showError(problem);
+        if (event == "ACCOUNT_LOCKED") {
+            int locked = findAccountByUsername(bank.accounts, username);
+            alertCustomer(bank, bank.accounts[locked].accountNumber,
+                          "Your account was locked after 3 wrong passwords. Visit a branch officer to unlock it.", false);
+        }
         if (event == "ACCOUNT_LOCKED" || event == "LOGIN_WHILE_LOCKED") {
             return;                          // only a bank officer can help now
         }
@@ -442,8 +493,12 @@ static void cashFlow(BankData& bank, int index, bool isDeposit) {
     }
     Limits limits = limitsFor(me.accountType);
     showInfo("Balance: " + formatMoney(me.balance));
-    showInfo(isDeposit ? "Limit per deposit: " + formatMoney(limits.maxDeposit)
-                       : "Limit per withdrawal: " + formatMoney(limits.maxWithdraw));
+    if (isDeposit) {
+        showInfo("Limit per deposit: " + formatMoney(limits.maxDeposit));
+    } else {
+        showInfo("Limit per withdrawal: " + formatMoney(limits.maxWithdraw) +
+                 "  |  Left today: " + formatMoney(dailyLeft(bank.accounts, bank.transactions, index)));
+    }
     string prompt = isDeposit ? "Amount to deposit (Rs, 0 to cancel): "
                               : "Amount to withdraw (Rs, 0 to cancel): ";
 
@@ -454,7 +509,7 @@ static void cashFlow(BankData& bank, int index, bool isDeposit) {
             return;
         }
         string problem = isDeposit ? checkDeposit(bank.accounts, index, amount)
-                                   : checkWithdraw(bank.accounts, index, amount);
+                                   : checkWithdraw(bank.accounts, bank.transactions, index, amount);
         if (problem == "") {
             break;
         }
@@ -475,6 +530,142 @@ static void cashFlow(BankData& bank, int index, bool isDeposit) {
     finishTransaction(bank, index, made, isDeposit ? "DEPOSIT" : "WITHDRAW");
 }
 
+// "Sara (S*** M****, **0003)"
+static string payeeLabel(const BankData& bank, const Beneficiary& payee) {
+    int index = findAccountByNumber(bank.accounts, payee.payeeAccount);
+    string name = (index == -1) ? "closed account" : maskName(bank.accounts[index].fullName);
+    return payee.nickname + " (" + name + ", " + maskAccount(payee.payeeAccount) + ")";
+}
+
+// Saves a new payee after checking the account, the name and a one-time code.
+// Returns the payee's account number, or 0 if nothing was saved.
+static int addPayeeFlow(BankData& bank, int index) {
+    printTitle("Add a payee");
+    showInfo("Money can only be sent to saved payees. Saving one needs a one-time code.");
+    Account& me = bank.accounts[index];
+
+    int payeeNumber = 0;
+    while (true) {
+        if (!askNumber("Payee account number (0 to cancel): ", payeeNumber)) {
+            showInfo("Cancelled. No payee was saved.");
+            return 0;
+        }
+        string problem = checkNewPayee(bank.accounts, bank.payees, index, payeeNumber);
+        if (problem != "") {
+            showError(problem);
+            continue;
+        }
+        int payeeIndex = findAccountByNumber(bank.accounts, payeeNumber);
+        showInfo("Account holder: " + maskName(bank.accounts[payeeIndex].fullName) +
+                 " (" + maskAccount(payeeNumber) + ")");
+        if (askYesNo("Is this the right person?")) {
+            break;
+        }
+    }
+
+    string nickname = "";
+    while (true) {
+        nickname = readLine("A nickname for this payee, like Sara or Landlord (0 to cancel): ");
+        if (nickname == "0") {
+            showInfo("Cancelled. No payee was saved.");
+            return 0;
+        }
+        string problem = checkNickname(nickname);
+        if (problem == "") {
+            break;
+        }
+        showError(problem);
+    }
+
+    if (me.mobile != "" && otpCheck(me.mobile, "code to add the payee " + nickname, me.username) != "ok") {
+        showInfo("No payee was saved.");
+        return 0;
+    }
+    string problem = addPayee(bank.accounts, bank.payees, index, payeeNumber, nickname);
+    if (problem != "") {
+        showError(problem);
+        return 0;
+    }
+    saveOrWarn(bank);
+    logActivity("PAYEE_ADDED account=" + to_string(payeeNumber), me.username);
+    showInfo("Payee saved: " + nickname + " (" + maskAccount(payeeNumber) + ").");
+    alertCustomer(bank, me.accountNumber,
+                  "New payee added: " + nickname + " (" + maskAccount(payeeNumber) + ")." + NOT_YOU, true);
+    return payeeNumber;
+}
+
+static void removePayeeFlow(BankData& bank, int index) {
+    Account& me = bank.accounts[index];
+    vector<int> mine = payeesOf(bank.payees, me.accountNumber);
+    if (mine.empty()) {
+        showInfo("You have no saved payees.");
+        return;
+    }
+    vector<string> options;
+    for (size_t i = 0; i < mine.size(); i++) {
+        options.push_back(payeeLabel(bank, bank.payees[mine[i]]));
+    }
+    options.push_back("Cancel");
+    int choice = showMenu("Remove which payee?", options);
+    if (choice == (int)options.size()) {
+        return;
+    }
+    Beneficiary chosen = bank.payees[mine[choice - 1]];
+    if (!askYesNo("Remove " + chosen.nickname + " from your payees?")) {
+        showInfo("Nothing changed.");
+        return;
+    }
+    removePayee(bank.payees, me.accountNumber, chosen.payeeAccount);
+    saveOrWarn(bank);
+    logActivity("PAYEE_REMOVED account=" + to_string(chosen.payeeAccount), me.username);
+    showInfo("Payee removed.");
+    alertCustomer(bank, me.accountNumber,
+                  "Payee removed: " + chosen.nickname + " (" + maskAccount(chosen.payeeAccount) + ").", true);
+}
+
+static void payeesScreen(BankData& bank, int index) {
+    while (true) {
+        vector<int> mine = payeesOf(bank.payees, bank.accounts[index].accountNumber);
+        printTitle("Your payees (" + to_string(mine.size()) + ")");
+        if (mine.empty()) {
+            showInfo("No payees yet.");
+        }
+        for (size_t i = 0; i < mine.size(); i++) {
+            showInfo("- " + payeeLabel(bank, bank.payees[mine[i]]));
+        }
+        int choice = showMenu("Payees", {"Add a payee", "Remove a payee", "Back"});
+        if (choice == 1) addPayeeFlow(bank, index);
+        else if (choice == 2) removePayeeFlow(bank, index);
+        else return;
+    }
+}
+
+// Step 1 of a transfer: pick a saved payee, or add one. Returns 0 if cancelled.
+static int choosePayee(BankData& bank, int index) {
+    vector<int> mine = payeesOf(bank.payees, bank.accounts[index].accountNumber);
+    if (mine.empty()) {
+        showInfo("You have no saved payees yet. Money can only be sent to a saved payee.");
+        if (!askYesNo("Add a payee now?")) {
+            return 0;
+        }
+        return addPayeeFlow(bank, index);
+    }
+    vector<string> options;
+    for (size_t i = 0; i < mine.size(); i++) {
+        options.push_back(payeeLabel(bank, bank.payees[mine[i]]));
+    }
+    options.push_back("Add a new payee");
+    options.push_back("Cancel");
+    int choice = showMenu("Send money to", options);
+    if (choice == (int)options.size()) {
+        return 0;
+    }
+    if (choice == (int)options.size() - 1) {
+        return addPayeeFlow(bank, index);
+    }
+    return bank.payees[mine[choice - 1]].payeeAccount;
+}
+
 static void transferFlow(BankData& bank, int index) {
     printTitle("Transfer money");
     if (!moneyOutAllowed(bank, index)) {
@@ -485,37 +676,27 @@ static void transferFlow(BankData& bank, int index) {
         offerDeposit(bank, index);
         return;
     }
-    showInfo("Balance: " + formatMoney(bank.accounts[index].balance));
-    showInfo("Limit per transfer: " + formatMoney(limitsFor(bank.accounts[index].accountType).maxTransfer));
 
-    // Step 1: who gets the money?
-    int toNumber = 0;
-    while (true) {
-        if (!askNumber("Receiver account number (0 to cancel): ", toNumber)) {
-            showInfo("Cancelled. Nothing was sent.");
-            return;
-        }
-        string problem = checkReceiver(bank.accounts, index, toNumber);
-        if (problem != "") {
-            showError(problem);
-            continue;
-        }
-        int toIndex = findAccountByNumber(bank.accounts, toNumber);
-        showInfo("Receiver: " + maskName(bank.accounts[toIndex].fullName) +
-                 " (" + maskAccount(toNumber) + ")");
-        if (askYesNo("Is this the right person?")) {
-            break;
-        }
+    // Step 1: who gets the money? Only saved payees.
+    int toNumber = choosePayee(bank, index);
+    if (toNumber == 0) {
+        showInfo("Cancelled. Nothing was sent.");
+        return;
     }
+    string payeeName = bank.payees[findPayee(bank.payees, bank.accounts[index].accountNumber, toNumber)].nickname;
 
     // Step 2: how much?
+    printTitle("Send money to " + payeeName);
+    showInfo("Balance: " + formatMoney(bank.accounts[index].balance));
+    showInfo("Limit per transfer: " + formatMoney(limitsFor(bank.accounts[index].accountType).maxTransfer) +
+             "  |  Left today: " + formatMoney(dailyLeft(bank.accounts, bank.transactions, index)));
     Paisa amount = 0;
     while (true) {
         if (!askAmount("Amount to send (Rs, 0 to cancel): ", amount)) {
             showInfo("Cancelled. Nothing was sent.");
             return;
         }
-        string problem = checkTransfer(bank.accounts, index, toNumber, amount);
+        string problem = checkTransfer(bank.accounts, bank.transactions, index, toNumber, amount);
         if (problem == "") {
             break;
         }
@@ -523,7 +704,7 @@ static void transferFlow(BankData& bank, int index) {
     }
 
     // Step 3: last checks before money leaves the account.
-    if (!askYesNo("Send " + formatMoney(amount) + " to " + maskAccount(toNumber) + "?")) {
+    if (!askYesNo("Send " + formatMoney(amount) + " to " + payeeName + " (" + maskAccount(toNumber) + ")?")) {
         showInfo("Cancelled. Nothing was sent.");
         return;
     }
@@ -553,6 +734,8 @@ static void accountScreen(const BankData& bank, int index) {
     showInfo("Balance        : " + formatMoney(me.balance));
     showInfo("Limits         : " + limitsText(me.accountType) + ", deposit up to " +
              formatMoney(limits.maxDeposit));
+    showInfo("Daily limit    : " + formatMoney(me.dailyLimit) + ", left today " +
+             formatMoney(dailyLeft(bank.accounts, bank.transactions, index)));
 }
 
 static void statementScreen(const BankData& bank, int index) {
@@ -596,6 +779,7 @@ static void changePasswordFlow(BankData& bank, int index) {
     saveOrWarn(bank);
     logActivity("PASSWORD_CHANGED", me.username);
     showInfo("Password changed. Use the new one next time you log in.");
+    alertCustomer(bank, me.accountNumber, "Your password was changed." + NOT_YOU, true);
 }
 
 static void changePinFlow(BankData& bank, int index) {
@@ -626,6 +810,85 @@ static void changePinFlow(BankData& bank, int index) {
     saveOrWarn(bank);
     logActivity("PIN_CHANGED", me.username);
     showInfo("PIN changed.");
+    alertCustomer(bank, me.accountNumber, "Your transaction PIN was changed." + NOT_YOU, true);
+}
+
+static void dailyLimitFlow(BankData& bank, int index) {
+    Account& me = bank.accounts[index];
+    Limits limits = limitsFor(me.accountType);
+    printTitle("Daily limit");
+    showInfo("The most that can leave your account in one day (withdrawals and transfers).");
+    showInfo("Your daily limit : " + formatMoney(me.dailyLimit));
+    showInfo("Left today       : " + formatMoney(dailyLeft(bank.accounts, bank.transactions, index)));
+    showInfo("Highest allowed  : " + formatMoney(limits.maxDaily) + " for an " + accountTypeLabel(me.accountType));
+    if (me.pendingLimit > 0) {
+        showInfo("Waiting          : " + formatMoney(me.pendingLimit) + " from " + formatTime(me.pendingLimitAt));
+    }
+    showInfo("Lowering works at once. Raising needs a one-time code and starts after 2 hours.");
+
+    Paisa newLimit = 0;
+    bool raise = false;
+    while (true) {
+        if (!askAmount("New daily limit (Rs, 0 to cancel): ", newLimit)) {
+            showInfo("Nothing changed.");
+            return;
+        }
+        if (newLimit > limits.maxDaily) {
+            showError("The highest daily limit for this account is " + formatMoney(limits.maxDaily) + ".");
+            continue;
+        }
+        if (newLimit == me.dailyLimit) {
+            showError("Your daily limit is already " + formatMoney(newLimit) + ".");
+            continue;
+        }
+        raise = (newLimit > me.dailyLimit);
+        break;
+    }
+    if (raise && me.mobile != "" &&
+        otpCheck(me.mobile, "code to raise your daily limit", me.username) != "ok") {
+        showInfo("Nothing changed.");
+        return;
+    }
+
+    bool raisedLater = false;
+    string problem = changeDailyLimit(me, newLimit, (long long)time(0), raisedLater);
+    if (problem != "") {
+        showError(problem);
+        return;
+    }
+    saveOrWarn(bank);
+    if (raisedLater) {
+        logActivity("DAILY_LIMIT_RAISE_REQUESTED", me.username);
+        showInfo("Your daily limit will become " + formatMoney(newLimit) + " at " + formatTime(me.pendingLimitAt) +
+                 ". Until then it stays " + formatMoney(me.dailyLimit) + ".");
+        alertCustomer(bank, me.accountNumber, "Daily limit raise to " + formatMoney(newLimit) + " requested. It starts at " +
+                      formatTime(me.pendingLimitAt) + "." + NOT_YOU, true);
+    } else {
+        logActivity("DAILY_LIMIT_LOWERED", me.username);
+        showInfo("Done. Your daily limit is now " + formatMoney(me.dailyLimit) + ".");
+        alertCustomer(bank, me.accountNumber, "Daily limit lowered to " + formatMoney(me.dailyLimit) + ".", true);
+    }
+}
+
+static void alertsScreen(BankData& bank, int index) {
+    int accountNumber = bank.accounts[index].accountNumber;
+    vector<Alert> list = latestAlerts(bank.alerts, accountNumber, 15);
+    printTitle("Alerts (latest 15)");
+    if (list.empty()) {
+        showInfo("No alerts yet.");
+        return;
+    }
+    for (size_t i = 0; i < list.size(); i++) {
+        string mark = list[i].read ? "  " : "* ";
+        vector<string> lines = wrapText(list[i].message, 60);
+        showInfo(mark + list[i].dateTime + "  " + (lines.empty() ? "" : lines[0]));
+        for (size_t j = 1; j < lines.size(); j++) {
+            showInfo(string(23, ' ') + lines[j]);
+        }
+    }
+    showInfo("\n* = new");
+    markAlertsRead(bank.alerts, accountNumber);
+    saveOrWarn(bank);
 }
 
 // "Not you?" The customer can lock their own account at once, for example after
@@ -643,22 +906,51 @@ static bool blockFlow(BankData& bank, int index) {
     saveOrWarn(bank);
     logActivity("BLOCKED_BY_CUSTOMER", me.username);
     showInfo("Your account is blocked. You have been logged out.");
+    alertCustomer(bank, me.accountNumber,
+                  "Your account is blocked as you asked. Visit a branch officer to unblock it.", true);
     return true;
+}
+
+// Password, PIN, daily limit and blocking, in one place.
+// Returns true when the customer blocked the account (the session must end).
+static bool settingsMenu(BankData& bank, int index) {
+    while (true) {
+        int choice = showMenu("Settings and security",
+                              {"Daily limit", "Change password", "Change transaction PIN",
+                               "Block my account (lost phone or not you)", "Back"});
+        if (sessionTimedOut(bank, index)) {
+            sessionOver = true;
+            return false;
+        }
+        if (choice == 5) return false;
+        if (choice == 1) dailyLimitFlow(bank, index);
+        else if (choice == 2) changePasswordFlow(bank, index);
+        else if (choice == 3) changePinFlow(bank, index);
+        else if (choice == 4) return blockFlow(bank, index);
+        if (sessionOver || bank.accounts[index].locked) return false;
+    }
 }
 
 static void customerMenu(BankData& bank, int index) {
     while (true) {
-        const Account& me = bank.accounts[index];
+        Account& me = bank.accounts[index];
         if (me.locked) {
             showInfo("You have been logged out because the account is locked.");
             return;
         }
+        // A raised daily limit starts once its 2-hour wait is over.
+        if (applyPendingLimit(me, (long long)time(0))) {
+            saveOrWarn(bank);
+            alertCustomer(bank, me.accountNumber, "Your daily limit is now " + formatMoney(me.dailyLimit) + ".", true);
+        }
         string status = me.verified ? "" : "  |  identity check pending";
         string title = "Welcome, " + me.fullName + "  |  " + maskAccount(me.accountNumber) +
                        "  |  " + formatMoney(me.balance) + status;
+        int unread = unreadAlerts(bank.alerts, me.accountNumber);
+        string alertsLabel = "Alerts" + (unread > 0 ? " (" + to_string(unread) + " new)" : string(""));
         int choice = showMenu(title, {"Account details", "Deposit", "Withdraw", "Transfer money",
-                                      "Mini statement", "Change password", "Change transaction PIN",
-                                      "Block my account (lost phone or not you)", "Log out"});
+                                      "Payees", "Mini statement", alertsLabel, "Settings and security",
+                                      "Log out"});
         if (sessionTimedOut(bank, index)) {
             return;
         }
@@ -672,14 +964,17 @@ static void customerMenu(BankData& bank, int index) {
         else if (choice == 2) cashFlow(bank, index, true);
         else if (choice == 3) cashFlow(bank, index, false);
         else if (choice == 4) transferFlow(bank, index);
-        else if (choice == 5) statementScreen(bank, index);
-        else if (choice == 6) changePasswordFlow(bank, index);
-        else if (choice == 7) changePinFlow(bank, index);
-        else if (choice == 8 && blockFlow(bank, index)) return;
+        else if (choice == 5) payeesScreen(bank, index);
+        else if (choice == 6) statementScreen(bank, index);
+        else if (choice == 7) alertsScreen(bank, index);
+        else if (choice == 8 && settingsMenu(bank, index)) return;
 
         if (sessionOver) {
             sessionOver = false;
             return;
+        }
+        if (bank.accounts[index].locked) {
+            continue;                        // the top of the loop logs out
         }
         pressEnterToContinue();
     }
@@ -754,6 +1049,7 @@ static void verifyCustomerFlow(BankData& bank, int adminIndex) {
     saveOrWarn(bank);
     logActivity("VERIFIED account=" + to_string(number), bank.accounts[adminIndex].username);
     showInfo("Account " + to_string(number) + " is verified. Withdrawals and transfers are now open.");
+    alertCustomer(bank, number, "Your identity check is done. Withdrawals and transfers are now open.", false);
 }
 
 static void unlockFlow(BankData& bank, int adminIndex) {
@@ -784,6 +1080,7 @@ static void unlockFlow(BankData& bank, int adminIndex) {
     saveOrWarn(bank);
     logActivity("UNLOCKED account=" + to_string(number), bank.accounts[adminIndex].username);
     showInfo("Account " + to_string(number) + " is unlocked. The customer can log in again.");
+    alertCustomer(bank, number, "Your account was unlocked by a bank officer." + NOT_YOU, false);
 }
 
 static void activityScreen() {

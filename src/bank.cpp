@@ -13,13 +13,83 @@ Limits limitsFor(const string& accountType) {
         limits.maxWithdraw = 2500000LL;        // Rs 25,000
         limits.maxTransfer = 5000000LL;        // Rs 50,000
         limits.maxBalance = 100000000LL;       // Rs 1,000,000
+        limits.defaultDaily = 5000000LL;       // Rs 50,000 a day
+        limits.maxDaily = 10000000LL;          // Rs 100,000 a day
     } else {
         limits.maxDeposit = 50000000LL;        // Rs 500,000
         limits.maxWithdraw = 5000000LL;        // Rs 50,000
         limits.maxTransfer = 10000000LL;       // Rs 100,000
         limits.maxBalance = 100000000000LL;    // Rs 1,000,000,000
+        limits.defaultDaily = 20000000LL;      // Rs 200,000 a day
+        limits.maxDaily = 50000000LL;          // Rs 500,000 a day
     }
     return limits;
+}
+
+// ---------- daily limit ----------
+
+// Money that left the account on one day: withdrawals and transfers sent.
+// Transaction times start with the date, like "2026-11-30 14:05:09".
+Paisa spentOn(const vector<Transaction>& transactions, int accountNumber, const string& day) {
+    Paisa total = 0;
+    for (size_t i = 0; i < transactions.size(); i++) {
+        const Transaction& t = transactions[i];
+        bool moneyOut = (t.type == "WITHDRAW" || t.type == "TRANSFER_OUT");
+        if (moneyOut && t.accountNumber == accountNumber && t.dateTime.substr(0, 10) == day) {
+            total += t.amount;
+        }
+    }
+    return total;
+}
+
+Paisa dailyLeft(const vector<Account>& accounts, const vector<Transaction>& transactions, int accountIndex) {
+    const Account& a = accounts[accountIndex];
+    Paisa left = a.dailyLimit - spentOn(transactions, a.accountNumber, currentDateTime().substr(0, 10));
+    return left < 0 ? 0 : left;
+}
+
+string changeDailyLimit(Account& account, Paisa newLimit, long long now, bool& raisedLater) {
+    Limits limits = limitsFor(account.accountType);
+    raisedLater = false;
+    if (newLimit <= 0) {
+        return "The daily limit must be more than zero.";
+    }
+    if (newLimit > limits.maxDaily) {
+        return "The highest daily limit for this account is " + formatMoney(limits.maxDaily) + ".";
+    }
+    if (newLimit == account.dailyLimit) {
+        return "Your daily limit is already " + formatMoney(newLimit) + ".";
+    }
+    if (newLimit < account.dailyLimit) {
+        account.dailyLimit = newLimit;      // lowering is safe, so it works at once
+        account.pendingLimit = 0;           // and it cancels any raise that was waiting
+        account.pendingLimitAt = 0;
+        return "";
+    }
+    account.pendingLimit = newLimit;        // raising waits, in case someone else is in the account
+    account.pendingLimitAt = now + LIMIT_RAISE_WAIT_SECONDS;
+    raisedLater = true;
+    return "";
+}
+
+bool applyPendingLimit(Account& account, long long now) {
+    if (account.pendingLimit > 0 && now >= account.pendingLimitAt) {
+        account.dailyLimit = account.pendingLimit;
+        account.pendingLimit = 0;
+        account.pendingLimitAt = 0;
+        return true;
+    }
+    return false;
+}
+
+static string checkDailyLimit(const vector<Account>& accounts, const vector<Transaction>& transactions,
+                              int accountIndex, Paisa amount) {
+    Paisa left = dailyLeft(accounts, transactions, accountIndex);
+    if (amount > left) {
+        return "This would go over your daily limit of " + formatMoney(accounts[accountIndex].dailyLimit) +
+               ". You can still take out " + formatMoney(left) + " today.";
+    }
+    return "";
 }
 
 // ---------- finding things ----------
@@ -148,7 +218,8 @@ string checkDeposit(const vector<Account>& accounts, int accountIndex, Paisa amo
     return problem;
 }
 
-string checkWithdraw(const vector<Account>& accounts, int accountIndex, Paisa amount) {
+string checkWithdraw(const vector<Account>& accounts, const vector<Transaction>& transactions,
+                     int accountIndex, Paisa amount) {
     string problem = checkAccountCanUseMoney(accounts, accountIndex);
     if (problem != "") return problem;
     problem = checkMoneyOutAllowed(accounts[accountIndex]);
@@ -156,6 +227,7 @@ string checkWithdraw(const vector<Account>& accounts, int accountIndex, Paisa am
         problem = checkAmount(amount, limitsFor(accounts[accountIndex].accountType).maxWithdraw, "withdrawal");
     }
     if (problem == "") problem = checkEnoughBalance(accounts[accountIndex], amount);
+    if (problem == "") problem = checkDailyLimit(accounts, transactions, accountIndex, amount);
     return problem;
 }
 
@@ -173,7 +245,8 @@ string checkReceiver(const vector<Account>& accounts, int fromIndex, int toAccou
     return "";
 }
 
-string checkTransfer(const vector<Account>& accounts, int fromIndex, int toAccountNumber, Paisa amount) {
+string checkTransfer(const vector<Account>& accounts, const vector<Transaction>& transactions,
+                     int fromIndex, int toAccountNumber, Paisa amount) {
     string problem = checkAccountCanUseMoney(accounts, fromIndex);
     if (problem != "") return problem;
     problem = checkMoneyOutAllowed(accounts[fromIndex]);
@@ -182,6 +255,7 @@ string checkTransfer(const vector<Account>& accounts, int fromIndex, int toAccou
         problem = checkAmount(amount, limitsFor(accounts[fromIndex].accountType).maxTransfer, "transfer");
     }
     if (problem == "") problem = checkEnoughBalance(accounts[fromIndex], amount);
+    if (problem == "") problem = checkDailyLimit(accounts, transactions, fromIndex, amount);
     if (problem == "") {
         int toIndex = findAccountByNumber(accounts, toAccountNumber);
         if (accounts[toIndex].balance + amount > limitsFor(accounts[toIndex].accountType).maxBalance) {
@@ -222,7 +296,7 @@ string deposit(vector<Account>& accounts, vector<Transaction>& transactions,
 
 string withdraw(vector<Account>& accounts, vector<Transaction>& transactions,
                 int accountIndex, Paisa amount, Transaction& made) {
-    string problem = checkWithdraw(accounts, accountIndex, amount);
+    string problem = checkWithdraw(accounts, transactions, accountIndex, amount);
     if (problem != "") return problem;
 
     Account& account = accounts[accountIndex];
@@ -233,7 +307,7 @@ string withdraw(vector<Account>& accounts, vector<Transaction>& transactions,
 
 string transfer(vector<Account>& accounts, vector<Transaction>& transactions,
                 int fromIndex, int toAccountNumber, Paisa amount, Transaction& made) {
-    string problem = checkTransfer(accounts, fromIndex, toAccountNumber, amount);
+    string problem = checkTransfer(accounts, transactions, fromIndex, toAccountNumber, amount);
     if (problem != "") return problem;
 
     // All checks passed: change both balances together.

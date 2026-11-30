@@ -31,6 +31,7 @@ static string fillCustomerDetails(const vector<Account>& accounts, const Account
         return "Please choose an Asaan account or a Current account.";
     }
     a.accountType = form.accountType;
+    a.dailyLimit = limitsFor(a.accountType).defaultDaily;
 
     problem = checkPinRules(form.pin);
     if (problem != "") return problem;
@@ -74,6 +75,9 @@ string createAccount(vector<Account>& accounts, const AccountForm& form,
     a.failedPins = 0;
     a.verified = true;                   // staff accounts need no identity check here
     a.lastLogin = "";
+    a.dailyLimit = 0;                    // set from the account type for customers
+    a.pendingLimit = 0;
+    a.pendingLimitAt = 0;
 
     if (role == "customer") {
         problem = fillCustomerDetails(accounts, form, a);

@@ -124,6 +124,7 @@ Your account is open. Your account number is 100002.
 IBAN           : PK32 DEMO 0000 0000 0010 0002
 Account type   : Current account
 Identity check : pending
+Daily limit    : Rs 200,000.00 (you can lower it any time)
 
 You can deposit money now. Withdrawals and transfers open after a bank officer
 checks your CNIC. Share your account number or IBAN to receive money;
@@ -155,6 +156,7 @@ This is a simulation. Never use it as proof of payment.
       *** DEMO ONLY - NOT A REAL PAYMENT ***
 ==================================================
 Receipt saved: receipts/receipt_000001.txt
+Alert sent to your mobile ****-***4567.
 
 --------------------------------------------------
   Welcome, Ali Khan  |  **0002  |  Rs 5,000.00  |  identity check pending
@@ -163,10 +165,10 @@ Receipt saved: receipts/receipt_000001.txt
 2. Deposit
 3. Withdraw
 4. Transfer money
-5. Mini statement
-6. Change password
-7. Change transaction PIN
-8. Block my account (lost phone or not you)
+5. Payees
+6. Mini statement
+7. Alerts (2 new)
+8. Settings and security
 9. Log out
 Choose: 3
 
@@ -185,10 +187,10 @@ Press Enter to continue...
 2. Deposit
 3. Withdraw
 4. Transfer money
-5. Mini statement
-6. Change password
-7. Change transaction PIN
-8. Block my account (lost phone or not you)
+5. Payees
+6. Mini statement
+7. Alerts (2 new)
+8. Settings and security
 9. Log out
 Choose: 9
 Logged out. See you soon.
@@ -272,6 +274,7 @@ Your account is open. Your account number is 100003.
 IBAN           : PK05 DEMO 0000 0000 0010 0003
 Account type   : Asaan account
 Identity check : pending
+Daily limit    : Rs 50,000.00 (you can lower it any time)
 
 You can deposit money now. Withdrawals and transfers open after a bank officer
 checks your CNIC. Share your account number or IBAN to receive money;
@@ -287,10 +290,10 @@ Make your first deposit now? (y/n): n
 2. Deposit
 3. Withdraw
 4. Transfer money
-5. Mini statement
-6. Change password
-7. Change transaction PIN
-8. Block my account (lost phone or not you)
+5. Payees
+6. Mini statement
+7. Alerts (1 new)
+8. Settings and security
 9. Log out
 Choose: 1
 
@@ -305,6 +308,7 @@ Identity check : pending (visit a branch officer)
 Mobile         : ****-***4321
 Balance        : Rs 0.00
 Limits         : withdraw up to Rs 25,000.00, send up to Rs 50,000.00 at a time, deposit up to Rs 100,000.00
+Daily limit    : Rs 50,000.00, left today Rs 50,000.00
 
 Press Enter to continue...
 
@@ -315,10 +319,10 @@ Press Enter to continue...
 2. Deposit
 3. Withdraw
 4. Transfer money
-5. Mini statement
-6. Change password
-7. Change transaction PIN
-8. Block my account (lost phone or not you)
+5. Payees
+6. Mini statement
+7. Alerts (1 new)
+8. Settings and security
 9. Log out
 Choose: 9
 Logged out. See you soon.
@@ -466,7 +470,7 @@ Enter the 6-digit code from the SMS (0 to cancel): 123456
 --------------------------------------------------
 Your last login: 2026-11-30 12:00:00
 [!] 1 failed login attempt since your last login.
-If that was not you, change your password, or choose 'Block my account' in the menu.
+If that was not you, change your password, or block your account in 'Settings and security'.
 
 --------------------------------------------------
   Welcome, Ali Khan  |  **0002  |  Rs 5,000.00
@@ -475,10 +479,10 @@ If that was not you, change your password, or choose 'Block my account' in the m
 2. Deposit
 3. Withdraw
 4. Transfer money
-5. Mini statement
-6. Change password
-7. Change transaction PIN
-8. Block my account (lost phone or not you)
+5. Payees
+6. Mini statement
+7. Alerts (4 new)
+8. Settings and security
 9. Log out
 Choose: 3
 
@@ -486,7 +490,7 @@ Choose: 3
   Withdraw
 --------------------------------------------------
 Balance: Rs 5,000.00
-Limit per withdrawal: Rs 50,000.00
+Limit per withdrawal: Rs 50,000.00  |  Left today: Rs 200,000.00
 Amount to withdraw (Rs, 0 to cancel): 999999
 [!] One withdrawal can be at most Rs 50,000.00.
 Amount to withdraw (Rs, 0 to cancel): 1000.50
@@ -503,10 +507,10 @@ Press Enter to continue...
 2. Deposit
 3. Withdraw
 4. Transfer money
-5. Mini statement
-6. Change password
-7. Change transaction PIN
-8. Block my account (lost phone or not you)
+5. Payees
+6. Mini statement
+7. Alerts (4 new)
+8. Settings and security
 9. Log out
 Choose: 3
 
@@ -514,7 +518,7 @@ Choose: 3
   Withdraw
 --------------------------------------------------
 Balance: Rs 5,000.00
-Limit per withdrawal: Rs 50,000.00
+Limit per withdrawal: Rs 50,000.00  |  Left today: Rs 200,000.00
 Amount to withdraw (Rs, 0 to cancel): 1000.50
 Transaction PIN: ****
 
@@ -534,6 +538,7 @@ This is a simulation. Never use it as proof of payment.
       *** DEMO ONLY - NOT A REAL PAYMENT ***
 ==================================================
 Receipt saved: receipts/receipt_000002.txt
+Alert sent to your mobile ****-***4567.
 
 Press Enter to continue...
 
@@ -544,27 +549,51 @@ Press Enter to continue...
 2. Deposit
 3. Withdraw
 4. Transfer money
-5. Mini statement
-6. Change password
-7. Change transaction PIN
-8. Block my account (lost phone or not you)
+5. Payees
+6. Mini statement
+7. Alerts (5 new)
+8. Settings and security
 9. Log out
 Choose: 4
 
 --------------------------------------------------
   Transfer money
 --------------------------------------------------
-Balance: Rs 3,999.50
-Limit per transfer: Rs 100,000.00
-Receiver account number (0 to cancel): 100002
+You have no saved payees yet. Money can only be sent to a saved payee.
+Add a payee now? (y/n): y
+
+--------------------------------------------------
+  Add a payee
+--------------------------------------------------
+Money can only be sent to saved payees. Saving one needs a one-time code.
+Payee account number (0 to cancel): 100002
 [!] You cannot transfer to your own account.
-Receiver account number (0 to cancel): 100003
-Receiver: S*** M**** (**0003)
+Payee account number (0 to cancel): 100003
+Account holder: S*** M**** (**0003)
 Is this the right person? (y/n): y
+A nickname for this payee, like Sara or Landlord (0 to cancel): Sara
+
+  +----------------------------------------------+
+  | SMS to ****-***4567 (simulated phone)        |
+  |                                              |
+  | SecureBank: your code to add the payee Sara  |
+  | is 123456. It expires in 2 minutes. Never    |
+  | share it with anyone, not even bank staff.   |
+  +----------------------------------------------+
+
+Enter the 6-digit code from the SMS (0 to cancel): 123456
+Payee saved: Sara (**0003).
+Alert sent to your mobile ****-***4567.
+
+--------------------------------------------------
+  Send money to Sara
+--------------------------------------------------
+Balance: Rs 3,999.50
+Limit per transfer: Rs 100,000.00  |  Left today: Rs 198,999.50
 Amount to send (Rs, 0 to cancel): 5000
 [!] Not enough balance. You have Rs 3,999.50.
 Amount to send (Rs, 0 to cancel): 1500
-Send Rs 1,500.00 to **0003? (y/n): y
+Send Rs 1,500.00 to Sara (**0003)? (y/n): y
 Transaction PIN: ****
 
 ==================================================
@@ -584,6 +613,7 @@ This is a simulation. Never use it as proof of payment.
       *** DEMO ONLY - NOT A REAL PAYMENT ***
 ==================================================
 Receipt saved: receipts/receipt_000003.txt
+Alert sent to your mobile ****-***4567.
 
 Press Enter to continue...
 
@@ -594,12 +624,63 @@ Press Enter to continue...
 2. Deposit
 3. Withdraw
 4. Transfer money
-5. Mini statement
-6. Change password
-7. Change transaction PIN
-8. Block my account (lost phone or not you)
+5. Payees
+6. Mini statement
+7. Alerts (7 new)
+8. Settings and security
 9. Log out
 Choose: 5
+
+--------------------------------------------------
+  Your payees (1)
+--------------------------------------------------
+- Sara (S*** M****, **0003)
+
+--------------------------------------------------
+  Payees
+--------------------------------------------------
+1. Add a payee
+2. Remove a payee
+3. Back
+Choose: 1
+
+--------------------------------------------------
+  Add a payee
+--------------------------------------------------
+Money can only be sent to saved payees. Saving one needs a one-time code.
+Payee account number (0 to cancel): 100003
+[!] This account is already in your payees as "Sara".
+Payee account number (0 to cancel): 0
+Cancelled. No payee was saved.
+
+--------------------------------------------------
+  Your payees (1)
+--------------------------------------------------
+- Sara (S*** M****, **0003)
+
+--------------------------------------------------
+  Payees
+--------------------------------------------------
+1. Add a payee
+2. Remove a payee
+3. Back
+Choose: 3
+
+Press Enter to continue...
+
+--------------------------------------------------
+  Welcome, Ali Khan  |  **0002  |  Rs 2,499.50
+--------------------------------------------------
+1. Account details
+2. Deposit
+3. Withdraw
+4. Transfer money
+5. Payees
+6. Mini statement
+7. Alerts (7 new)
+8. Settings and security
+9. Log out
+Choose: 6
 
 --------------------------------------------------
   Mini statement (last 10)
@@ -620,12 +701,44 @@ Press Enter to continue...
 2. Deposit
 3. Withdraw
 4. Transfer money
-5. Mini statement
-6. Change password
-7. Change transaction PIN
-8. Block my account (lost phone or not you)
+5. Payees
+6. Mini statement
+7. Alerts (7 new)
+8. Settings and security
 9. Log out
-Choose: 7
+Choose: 8
+
+--------------------------------------------------
+  Settings and security
+--------------------------------------------------
+1. Daily limit
+2. Change password
+3. Change transaction PIN
+4. Block my account (lost phone or not you)
+5. Back
+Choose: 1
+
+--------------------------------------------------
+  Daily limit
+--------------------------------------------------
+The most that can leave your account in one day (withdrawals and transfers).
+Your daily limit : Rs 200,000.00
+Left today       : Rs 197,499.50
+Highest allowed  : Rs 500,000.00 for an Current account
+Lowering works at once. Raising needs a one-time code and starts after 2 hours.
+New daily limit (Rs, 0 to cancel): 3000
+Done. Your daily limit is now Rs 3,000.00.
+Alert sent to your mobile ****-***4567.
+
+--------------------------------------------------
+  Settings and security
+--------------------------------------------------
+1. Daily limit
+2. Change password
+3. Change transaction PIN
+4. Block my account (lost phone or not you)
+5. Back
+Choose: 3
 
 --------------------------------------------------
   Change transaction PIN
@@ -635,6 +748,50 @@ Now choose your new PIN.
 Transaction PIN (4 digits): ****
 Type the PIN again: ****
 PIN changed.
+Alert sent to your mobile ****-***4567.
+
+--------------------------------------------------
+  Settings and security
+--------------------------------------------------
+1. Daily limit
+2. Change password
+3. Change transaction PIN
+4. Block my account (lost phone or not you)
+5. Back
+Choose: 1
+
+--------------------------------------------------
+  Daily limit
+--------------------------------------------------
+The most that can leave your account in one day (withdrawals and transfers).
+Your daily limit : Rs 3,000.00
+Left today       : Rs 499.50
+Highest allowed  : Rs 500,000.00 for an Current account
+Lowering works at once. Raising needs a one-time code and starts after 2 hours.
+New daily limit (Rs, 0 to cancel): 300000
+
+  +----------------------------------------------+
+  | SMS to ****-***4567 (simulated phone)        |
+  |                                              |
+  | SecureBank: your code to raise your daily    |
+  | limit is 123456. It expires in 2 minutes.    |
+  | Never share it with anyone, not even bank    |
+  | staff.                                       |
+  +----------------------------------------------+
+
+Enter the 6-digit code from the SMS (0 to cancel): 123456
+Your daily limit will become Rs 300,000.00 at 2026-11-30 12:00:00. Until then it stays Rs 3,000.00.
+Alert sent to your mobile ****-***4567.
+
+--------------------------------------------------
+  Settings and security
+--------------------------------------------------
+1. Daily limit
+2. Change password
+3. Change transaction PIN
+4. Block my account (lost phone or not you)
+5. Back
+Choose: 5
 
 Press Enter to continue...
 
@@ -645,10 +802,76 @@ Press Enter to continue...
 2. Deposit
 3. Withdraw
 4. Transfer money
-5. Mini statement
-6. Change password
-7. Change transaction PIN
-8. Block my account (lost phone or not you)
+5. Payees
+6. Mini statement
+7. Alerts (10 new)
+8. Settings and security
+9. Log out
+Choose: 3
+
+--------------------------------------------------
+  Withdraw
+--------------------------------------------------
+Balance: Rs 2,499.50
+Limit per withdrawal: Rs 50,000.00  |  Left today: Rs 499.50
+Amount to withdraw (Rs, 0 to cancel): 1000
+[!] This would go over your daily limit of Rs 3,000.00. You can still take out Rs 499.50 today.
+Amount to withdraw (Rs, 0 to cancel): 0
+Cancelled. Nothing changed.
+
+Press Enter to continue...
+
+--------------------------------------------------
+  Welcome, Ali Khan  |  **0002  |  Rs 2,499.50
+--------------------------------------------------
+1. Account details
+2. Deposit
+3. Withdraw
+4. Transfer money
+5. Payees
+6. Mini statement
+7. Alerts (10 new)
+8. Settings and security
+9. Log out
+Choose: 7
+
+--------------------------------------------------
+  Alerts (latest 15)
+--------------------------------------------------
+* 2026-11-30 12:00:00  Welcome to SecureBank. Your account **0002 is open. Identity
+                       check: pending.
+* 2026-11-30 12:00:00  Rs 5,000.00 deposited. Balance Rs 5,000.00. Receipt 000001.
+* 2026-11-30 12:00:00  Your identity check is done. Withdrawals and transfers are
+                       now open.
+* 2026-11-30 12:00:00  Login to your account at 2026-11-30 12:00:00. Not you? Block
+                       your account at once.
+* 2026-11-30 12:00:00  Rs 1,000.50 withdrawn. Balance Rs 3,999.50. Receipt 000002.
+                       Not you? Block your account at once.
+* 2026-11-30 12:00:00  New payee added: Sara (**0003). Not you? Block your account
+                       at once.
+* 2026-11-30 12:00:00  Rs 1,500.00 sent to **0003. Balance Rs 2,499.50. Receipt
+                       000003. Not you? Block your account at once.
+* 2026-11-30 12:00:00  Daily limit lowered to Rs 3,000.00.
+* 2026-11-30 12:00:00  Your transaction PIN was changed. Not you? Block your
+                       account at once.
+* 2026-11-30 12:00:00  Daily limit raise to Rs 300,000.00 requested. It starts at
+                       2026-11-30 12:00:00. Not you? Block your account at once.
+
+* = new
+
+Press Enter to continue...
+
+--------------------------------------------------
+  Welcome, Ali Khan  |  **0002  |  Rs 2,499.50
+--------------------------------------------------
+1. Account details
+2. Deposit
+3. Withdraw
+4. Transfer money
+5. Payees
+6. Mini statement
+7. Alerts
+8. Settings and security
 9. Log out
 Choose: 9
 Logged out. See you soon.
@@ -821,13 +1044,13 @@ Choose: 5
 --------------------------------------------------
   Recent activity (last 15)
 --------------------------------------------------
+2026-11-30 12:00:00 | PAYEE_ADDED account=100003 | ali_k
+2026-11-30 12:00:00 | TRANSFER receipt=000003 | ali_k
+2026-11-30 12:00:00 | DAILY_LIMIT_LOWERED | ali_k
+2026-11-30 12:00:00 | PIN_CHANGED | ali_k
 2026-11-30 12:00:00 | OTP_SENT | ali_k
 2026-11-30 12:00:00 | OTP_OK | ali_k
-2026-11-30 12:00:00 | LOGIN_OK | ali_k
-2026-11-30 12:00:00 | PIN_WRONG | ali_k
-2026-11-30 12:00:00 | WITHDRAW receipt=000002 | ali_k
-2026-11-30 12:00:00 | TRANSFER receipt=000003 | ali_k
-2026-11-30 12:00:00 | PIN_CHANGED | ali_k
+2026-11-30 12:00:00 | DAILY_LIMIT_RAISE_REQUESTED | ali_k
 2026-11-30 12:00:00 | LOGOUT | ali_k
 2026-11-30 12:00:00 | LOGIN_FAILED | sara_m
 2026-11-30 12:00:00 | LOGIN_FAILED | sara_m
@@ -881,7 +1104,7 @@ Enter the 6-digit code from the SMS (0 to cancel): 123456
   Welcome back, Sara Malik
 --------------------------------------------------
 Your last login: 2026-11-30 12:00:00
-Not you last time? Choose 'Block my account' in the menu.
+Not you last time? Block your account in 'Settings and security'.
 
 --------------------------------------------------
   Welcome, Sara Malik  |  **0003  |  Rs 1,500.00
@@ -890,10 +1113,10 @@ Not you last time? Choose 'Block my account' in the menu.
 2. Deposit
 3. Withdraw
 4. Transfer money
-5. Mini statement
-6. Change password
-7. Change transaction PIN
-8. Block my account (lost phone or not you)
+5. Payees
+6. Mini statement
+7. Alerts (6 new)
+8. Settings and security
 9. Log out
 Choose: 3
 
@@ -901,7 +1124,7 @@ Choose: 3
   Withdraw
 --------------------------------------------------
 Balance: Rs 1,500.00
-Limit per withdrawal: Rs 25,000.00
+Limit per withdrawal: Rs 25,000.00  |  Left today: Rs 50,000.00
 Amount to withdraw (Rs, 0 to cancel): 30000
 [!] One withdrawal can be at most Rs 25,000.00.
 Amount to withdraw (Rs, 0 to cancel): 0
@@ -916,10 +1139,43 @@ Press Enter to continue...
 2. Deposit
 3. Withdraw
 4. Transfer money
-5. Mini statement
-6. Change password
-7. Change transaction PIN
-8. Block my account (lost phone or not you)
+5. Payees
+6. Mini statement
+7. Alerts (6 new)
+8. Settings and security
+9. Log out
+Choose: 7
+
+--------------------------------------------------
+  Alerts (latest 15)
+--------------------------------------------------
+* 2026-11-30 12:00:00  Welcome to SecureBank. Your account **0003 is open. Identity
+                       check: pending.
+* 2026-11-30 12:00:00  Your identity check is done. Withdrawals and transfers are
+                       now open.
+* 2026-11-30 12:00:00  Rs 1,500.00 received from **0002. Balance Rs 1,500.00.
+* 2026-11-30 12:00:00  Your account was locked after 3 wrong passwords. Visit a
+                       branch officer to unlock it.
+* 2026-11-30 12:00:00  Your account was unlocked by a bank officer. Not you? Block
+                       your account at once.
+* 2026-11-30 12:00:00  Login to your account at 2026-11-30 12:00:00. Not you? Block
+                       your account at once.
+
+* = new
+
+Press Enter to continue...
+
+--------------------------------------------------
+  Welcome, Sara Malik  |  **0003  |  Rs 1,500.00
+--------------------------------------------------
+1. Account details
+2. Deposit
+3. Withdraw
+4. Transfer money
+5. Payees
+6. Mini statement
+7. Alerts
+8. Settings and security
 9. Log out
 Choose: 9
 Logged out. See you soon.
@@ -954,7 +1210,7 @@ Enter the 6-digit code from the SMS (0 to cancel): 123456
   Welcome back, Ali Khan
 --------------------------------------------------
 Your last login: 2026-11-30 12:00:00
-Not you last time? Choose 'Block my account' in the menu.
+Not you last time? Block your account in 'Settings and security'.
 
 --------------------------------------------------
   Welcome, Ali Khan  |  **0002  |  Rs 2,499.50
@@ -963,12 +1219,22 @@ Not you last time? Choose 'Block my account' in the menu.
 2. Deposit
 3. Withdraw
 4. Transfer money
-5. Mini statement
-6. Change password
-7. Change transaction PIN
-8. Block my account (lost phone or not you)
+5. Payees
+6. Mini statement
+7. Alerts (1 new)
+8. Settings and security
 9. Log out
 Choose: 8
+
+--------------------------------------------------
+  Settings and security
+--------------------------------------------------
+1. Daily limit
+2. Change password
+3. Change transaction PIN
+4. Block my account (lost phone or not you)
+5. Back
+Choose: 4
 
 --------------------------------------------------
   Block my account
@@ -977,6 +1243,7 @@ Use this if your phone is lost, or if someone else may know your password or PIN
 Nothing can be withdrawn or sent until a bank officer checks your CNIC and unblocks it.
 Block your account now? (y/n): y
 Your account is blocked. You have been logged out.
+Alert sent to your mobile ****-***4567.
 
 --------------------------------------------------
   SecureBank - Main menu
